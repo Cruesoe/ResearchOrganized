@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -62,6 +64,50 @@ namespace ResearchOrganized
             if (!contentGroupOpen) return;
             contentGroupOpen = false;
             Widgets.EndGroup();
+        }
+
+        /// <summary>Draws a research card's face with Core: rect, fill, progress fill, progress, outline, thick outline. Set by the add-on assembly.</summary>
+        public static Action<Rect, Color, Color, float, Color, bool> CoreCardDrawer;
+
+        /// <summary>Set for the session when the card drawer throws; cards then stay vanilla.</summary>
+        private static bool coreCardsFailed;
+
+        private static bool CoreCardsActive => CoreCardDrawer != null && !coreCardsFailed;
+
+        /// <summary>Draws the card face with Core if active; false means vanilla should draw it.</summary>
+        private static bool DrawCoreCard(Rect rect, Color fill, Color progressFill, float progress, Color outline, bool thickOutline)
+        {
+            if (!CoreCardsActive) return false;
+            if (Event.current.type != EventType.Repaint) return true;
+            try
+            {
+                CoreCardDrawer(rect, fill, progressFill, progress, outline, thickOutline);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                coreCardsFailed = true;
+                Log.Error($"[Research: Organized] UI Rethemed research cards failed; cards stay vanilla: {ex}");
+                return false;
+            }
+        }
+
+        /// <summary>Replaces vanilla's square card hover highlight, which Core cards draw themselves.</summary>
+        public static void CardHoverHighlight(Rect rect)
+        {
+            if (!CoreCardsActive) Widgets.DrawLightHighlight(rect);
+        }
+
+        /// <summary>ListProjects transpiler: the card hover highlight goes through <see cref="CardHoverHighlight"/>.</summary>
+        public static IEnumerable<CodeInstruction> CardHoverTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var target = AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawLightHighlight), new[] { typeof(Rect) });
+            var replacement = AccessTools.Method(typeof(ResearchOrganizedMain), nameof(CardHoverHighlight));
+            foreach (var instruction in instructions)
+            {
+                if (instruction.Calls(target)) instruction.operand = replacement;
+                yield return instruction;
+            }
         }
 
         public static void ToggleFullScreen()

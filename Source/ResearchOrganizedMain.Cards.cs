@@ -5,6 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace ResearchOrganized
 {
@@ -111,7 +112,17 @@ namespace ResearchOrganized
             }
             bool isFoundation = ResearchOrganizedLayout.IsFoundationTech(project);
             if (ResearchOrganizedLayout.cyclicNodes.Contains(project)) { borderColor = Color.red; borderSize = 2f; }
-            bool result = Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseOverSound, active, project.ProgressPercent);
+            bool result;
+            // Vanilla passes an empty label and draws the card's text itself, so a Core face replaces only the button.
+            if (DrawCoreCard(rect, unfilledBgColor, bgColor, project.ProgressPercent, borderColor, borderSize > 1f))
+            {
+                if (doMouseOverSound) MouseoverSounds.DoRegion(rect);
+                result = active && Widgets.ButtonInvisible(rect, false);
+            }
+            else
+            {
+                result = Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseOverSound, active, project.ProgressPercent);
+            }
             if (isFoundation)
             {
                 var notch = new Rect(rect.xMax - FoundationNotchSize, rect.yMin, FoundationNotchSize, FoundationNotchSize);
