@@ -3,12 +3,6 @@
   <PropertyGroup>
     <RootNamespace>ResearchOrganized</RootNamespace>
     <AssemblyName>ResearchOrganized</AssemblyName>
-    <UnityModules>CoreModule;IMGUIModule;TextRenderingModule</UnityModules>
+    <UnityModules>CoreModule;IMGUIModule</UnityModules>
   </PropertyGroup>
-
-  <!-- The UI Rethemed add-on is its own project, built against UI Rethemed - Core. -->
-  <ItemGroup>
-    <Compile Remove="UIRethemed\**" />
-    <None Remove="UIRethemed\**" />
-  </ItemGroup>
 </Project>

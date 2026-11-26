@@ -6,7 +6,6 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
-using Verse.Sound;
 
 namespace ResearchOrganized
 {
@@ -39,7 +38,7 @@ namespace ResearchOrganized
         private static ResearchProjectDef SelectedProject(MainTabWindow_Research window) =>
             researchWindowSelectedProjectRef == null || window == null ? null : researchWindowSelectedProjectRef(window);
 
-        internal static System.Collections.IList TabRecords(MainTabWindow_Research window)
+        private static System.Collections.IList TabRecords(MainTabWindow_Research window)
         {
             if (researchWindowTabsField == null || window == null) return null;
             if (window != researchWindowTabsOwner)
@@ -50,7 +49,7 @@ namespace ResearchOrganized
             return researchWindowTabs;
         }
 
-        internal static ResearchTabDef TabRecordDef(object record)
+        private static ResearchTabDef TabRecordDef(object record)
         {
             if (record == null || researchTabRecordDefField == null) return null;
             if (!tabRecordDefs.TryGetValue(record, out var def)) tabRecordDefs[record] = def = researchTabRecordDefField.GetValue(record) as ResearchTabDef;
@@ -140,7 +139,7 @@ namespace ResearchOrganized
             var gearRect = new Rect(right - SettingsButtonSize, top, SettingsButtonSize, SettingsButtonSize);
             var toggleRect = new Rect(gearRect.x - SettingsButtonGap - SettingsButtonSize, top, SettingsButtonSize, SettingsButtonSize);
 
-            if (WindowButton(gearRect, SettingsGearTex, TranslationCache.Get("ResearchOrganized_SettingsButtonTip")))
+            if (Widgets.ButtonImage(gearRect, SettingsGearTex, SettingsButtonColor, GenUI.MouseoverColor, true, TranslationCache.Get("ResearchOrganized_SettingsButtonTip")))
             {
                 var mod = LoadedModManager.GetMod<ResearchOrganizedMod>();
                 if (mod != null) Find.WindowStack.Add(new Dialog_ModSettings(mod));
@@ -149,16 +148,13 @@ namespace ResearchOrganized
 
             bool fullScreen = ResearchOrganizedMod.settings.fullScreenResearch;
             string toggleTip = TranslationCache.Get(fullScreen ? "ResearchOrganized_ExitFullScreenTip" : "ResearchOrganized_EnterFullScreenTip");
-            if (WindowButton(toggleRect, fullScreen ? ExitFullScreenTex : EnterFullScreenTex, toggleTip))
+            if (Widgets.ButtonImage(toggleRect, fullScreen ? ExitFullScreenTex : EnterFullScreenTex, SettingsButtonColor, GenUI.MouseoverColor, true, toggleTip))
             {
                 ResearchOrganizedMod.settings.fullScreenResearch = !fullScreen;
                 ResearchOrganizedMod.settings.Write();
                 Event.current.Use();
             }
         }
-
-        private static bool WindowButton(Rect rect, Texture2D texture, string tip) =>
-            Widgets.ButtonImage(rect, texture, SettingsButtonColor, GenUI.MouseoverColor, true, tip);
 
         /// <summary>
         /// Brings the research window, open or not, up to date after a re-layout. The window builds its
@@ -240,7 +236,7 @@ namespace ResearchOrganized
 
             var settings = ResearchOrganizedMod.settings;
             HashSet<ResearchTabDef> shown = null;
-            if (settings.hideUnavailableProjects || settings.hideFutureTechLevels || settings.hideFinishedProjects)
+            if (settings.hideUnavailableProjects || settings.hideFutureTechLevels)
             {
                 shown = new HashSet<ResearchTabDef>(visible.Select(p => p.tab).Where(t => t != null));
                 if (shown.Count == 0) shown = null;
@@ -325,37 +321,7 @@ namespace ResearchOrganized
         private static bool tabStatsValid;
 
         /// <summary>Drops the cached tab counts; they are rebuilt in one pass on next use.</summary>
-        public static void InvalidateTabStats()
-        {
-            tabStatsValid = false;
-            StatsVersion++;
-        }
-
-        /// <summary>Counts up whenever research progress may have changed, so caches built from project state know to rebuild.</summary>
-        public static int StatsVersion { get; private set; }
-
-        /// <summary>Finished and total projects across every tab.</summary>
-        internal static void TotalCounts(out int finished, out int total)
-        {
-            finished = 0;
-            total = 0;
-            var tabs = DefDatabase<ResearchTabDef>.AllDefsListForReading;
-            if (tabs.Count == 0) return;
-            GetTabStats(tabs[0]);
-            foreach (var stats in tabStats.Values)
-            {
-                finished += stats.completedProjects;
-                total += stats.totalProjects;
-            }
-        }
-
-        /// <summary>A tab's finished and total project counts.</summary>
-        internal static void TabCounts(ResearchTabDef tab, out int finished, out int total)
-        {
-            var stats = GetTabStats(tab);
-            finished = stats.completedProjects;
-            total = stats.totalProjects;
-        }
+        public static void InvalidateTabStats() => tabStatsValid = false;
 
         private static TabStats GetTabStats(ResearchTabDef tabDef)
         {
