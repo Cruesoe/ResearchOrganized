@@ -131,6 +131,8 @@ namespace ResearchOrganized
                 researchWindowWidthStale = false;
                 ApplyCurTab(__instance, __instance.CurTab);
             }
+            // Core's title bar has these buttons instead.
+            if (HasCoreTitleBar(__instance)) return;
 
             // A row left of Semi Random Research's button: the gear, then the full screen toggle.
             float right = leftOutRect.xMax;
@@ -150,8 +152,7 @@ namespace ResearchOrganized
             string toggleTip = TranslationCache.Get(fullScreen ? "ResearchOrganized_ExitFullScreenTip" : "ResearchOrganized_EnterFullScreenTip");
             if (Widgets.ButtonImage(toggleRect, fullScreen ? ExitFullScreenTex : EnterFullScreenTex, SettingsButtonColor, GenUI.MouseoverColor, true, toggleTip))
             {
-                ResearchOrganizedMod.settings.fullScreenResearch = !fullScreen;
-                ResearchOrganizedMod.settings.Write();
+                ToggleFullScreen();
                 Event.current.Use();
             }
         }
@@ -275,6 +276,7 @@ namespace ResearchOrganized
         {
             // A full screen layout left over from before full screen was turned off is undone, and the window resized, on the first draw.
             fullScreenApplied = ResearchOrganizedMod.settings.fullScreenResearch || layoutTreeHeight > 0f;
+            researchWindowOpenedAt = Time.realtimeSinceStartup;
             tabRecordDefs.Clear();
             MarkTabStripDirty();
             InvalidateTabStats();

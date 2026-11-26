@@ -103,6 +103,17 @@ namespace ResearchOrganized
                     postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(FullScreenInitialSize)));
             }
 
+            // With UI Rethemed - Core, the window gets Core's title bar above vanilla's contents.
+            if (doWindowContentsMethod != null)
+            {
+                harmony.Patch(doWindowContentsMethod,
+                    prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(BeginCoreTitleBar)) { priority = Priority.First },
+                    finalizer: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(EndCoreTitleBar)));
+                var marginGetter = AccessTools.PropertyGetter(typeof(Window), "Margin");
+                if (marginGetter != null)
+                    harmony.Patch(marginGetter, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CoreWindowMarginPostfix)));
+            }
+
             // Vanilla PreOpen arms a scroll to the current project on every open; keep the view where it was left instead.
             var preOpenMethod = AccessTools.Method(typeof(MainTabWindow_Research), nameof(MainTabWindow_Research.PreOpen));
             if (preOpenMethod != null && researchWindowScrollPositionerField != null)

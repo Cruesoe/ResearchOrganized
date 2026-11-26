@@ -80,10 +80,11 @@ namespace ResearchOrganized
             return texture;
         }
 
-        /// <summary>InitialSize postfix: full screen takes the whole height above the bottom bar.</summary>
+        /// <summary>InitialSize postfix: full screen takes the whole height above the bottom bar; otherwise the window grows by Core's title bar, if shown.</summary>
         public static void FullScreenInitialSize(ref Vector2 __result)
         {
             if (ResearchOrganizedMod.settings.fullScreenResearch) __result.y = UI.screenHeight - 35;
+            else __result.y = Mathf.Min(__result.y + CoreTitleBarExtraHeight, UI.screenHeight - 35);
         }
 
         /// <summary>DoWindowContents prefix: resizes the window when full screen was toggled, and redoes the layout when the rows that fit have changed.</summary>

@@ -31,7 +31,8 @@ Compatibility
 - VFE Tribals: its Basics tab takes the Primitive projects.
 - Save Our Ship 2: its Ship and Archotech tabs keep their own projects, even with Combine All Tabs on.
 - Semi Random Research: its button and the settings gear sit side by side.
-- Research Icons works alongside: columns widen to fit its wider cards.</description>
+- Research Icons works alongside: columns widen to fit its wider cards.
+- UI Rethemed - Core: the research window gets Core's title bar, with the settings and full screen buttons on it.</description>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
@@ -54,6 +55,7 @@ Compatibility
     <li>cruesoe.eotrtechtree</li>
   </incompatibleWith>
   <loadAfter>
+    <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>OskarPotocki.VFE.Tribals</li>
     <li>OskarPotocki.VFE.Medieval2</li>
     <li>vanillaexpanded.gravship</li>
