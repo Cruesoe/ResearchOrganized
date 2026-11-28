@@ -8,9 +8,6 @@
   <ResearchOrganized_ExitFullScreenTip>Exit full screen</ResearchOrganized_ExitFullScreenTip>
   <ResearchOrganized_TabCounts>Projects: {0}/{1}\nResearch points: {2}/{3}</ResearchOrganized_TabCounts>
   <ResearchOrganized_LevelTip>Level {0} of {1}</ResearchOrganized_LevelTip>
-  <ResearchOrganized_TimeHours>~{0} hours</ResearchOrganized_TimeHours>
-  <ResearchOrganized_TimeDays>~{0} days</ResearchOrganized_TimeDays>
-  <ResearchOrganized_TimeYears>~{0} years</ResearchOrganized_TimeYears>
 
   <!-- Settings -->
   <ResearchOrganized_SectionResearchWindow>Research Window</ResearchOrganized_SectionResearchWindow>

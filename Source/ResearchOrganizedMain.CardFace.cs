@@ -9,11 +9,8 @@ namespace ResearchOrganized
     {
         private sealed class CardText
         {
-            public float progress = -1f;
             public float cost = -1f;
             public string costText;
-            public int timeStamp = -1;
-            public string timeText;
             public int techprintsApplied = -1;
             public string techprintText;
             public int studied = -1;
@@ -28,7 +25,6 @@ namespace ResearchOrganized
         private static readonly Texture2D PipFilledTex = BuildPipTexture(32, true);
         private static readonly Texture2D PipEmptyTex = BuildPipTexture(32, false);
         private static readonly Color BadgeBackground = new Color(0.08f, 0.08f, 0.09f, 0.85f);
-        private static readonly Color TimeColor = new Color(0.72f, 0.74f, 0.77f);
         private const float BadgeSize = 16f;
 
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
@@ -90,18 +86,8 @@ namespace ResearchOrganized
                 if (!project.IsHidden)
                 {
                     Text.Anchor = TextAnchor.MiddleCenter;
-                    if (texts.timeText == null)
-                    {
-                        GUI.color = textColor;
-                        Widgets.Label(costRect, texts.costText);
-                    }
-                    else
-                    {
-                        GUI.color = textColor;
-                        Widgets.Label(new Rect(costRect.x, rect.y + 2f, costRect.width, rect.height / 2f - 2f), texts.costText);
-                        GUI.color = TimeColor;
-                        Widgets.Label(new Rect(costRect.x, rect.y + rect.height / 2f, costRect.width, rect.height / 2f - 2f), texts.timeText);
-                    }
+                    GUI.color = textColor;
+                    Widgets.Label(costRect, texts.costText);
                 }
             }
             finally
@@ -124,22 +110,11 @@ namespace ResearchOrganized
                 texts = new CardText { label = project.LabelCap.ToString() };
                 cardTexts[project] = texts;
             }
-            float progress = project.ProgressApparent;
             float cost = project.CostApparent;
-            if (progress != texts.progress || cost != texts.cost)
+            if (cost != texts.cost)
             {
-                texts.progress = progress;
                 texts.cost = cost;
-                // Progress shows as the card's fill, so the column holds the cost alone.
                 texts.costText = FormatPoints(cost);
-                texts.timeStamp = -1;
-            }
-            int stamp = GameComponent_ResearchSpeed.SampleStamp;
-            if (texts.timeStamp != stamp)
-            {
-                texts.timeStamp = stamp;
-                float days = GameComponent_ResearchSpeed.Instance?.DaysToFinish(project) ?? -1f;
-                texts.timeText = days > 0f ? FormatDuration(days) : null;
             }
             if (project.TechprintCount > 0 && project.TechprintsApplied != texts.techprintsApplied)
             {
@@ -157,22 +132,6 @@ namespace ResearchOrganized
         }
 
         public static string FormatPoints(float points) => points % 1f == 0f || points >= 100f ? points.ToString("N0") : points.ToString("0.#");
-
-        /// <summary>The longest time texts a card can show, for sizing its cost column.</summary>
-        public static IEnumerable<string> WidestTimeTexts()
-        {
-            yield return FormatDuration(23f / 24f);
-            yield return FormatDuration(GenDate.DaysPerYear - 1f);
-            yield return FormatDuration(100000f);
-        }
-
-        /// <summary>"~5 hours", "~12 days" or "~1.5 years".</summary>
-        private static string FormatDuration(float days)
-        {
-            if (days < 1f) return "ResearchOrganized_TimeHours".Translate(Mathf.Max(1, Mathf.RoundToInt(days * 24f)));
-            if (days < GenDate.DaysPerYear) return "ResearchOrganized_TimeDays".Translate(Mathf.Max(1, Mathf.RoundToInt(days)));
-            return "ResearchOrganized_TimeYears".Translate((days / GenDate.DaysPerYear).ToString("0.#"));
-        }
 
         /// <summary>A techprint or study count right-aligned at <paramref name="right"/>; returns the new right edge.</summary>
         private static float DrawRequirement(Rect rect, float right, Texture2D icon, string text, float textWidth, bool met)

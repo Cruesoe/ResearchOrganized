@@ -46,7 +46,7 @@ namespace ResearchOrganized
         public const int MaxTitleLines = 2;
         private const float TextAreaStep = 10f;
 
-        /// <summary>Measures every title beside its own pips and counts, and the widest cost and time, and sets the width.</summary>
+        /// <summary>Measures every title beside its own pips and counts, and the widest cost, and sets the width.</summary>
         public static void Measure()
         {
             GameFont font = Text.Font;
@@ -73,7 +73,6 @@ namespace ResearchOrganized
                     else
                         textArea = Mathf.Max(textArea, Mathf.Ceil(title / MaxTitleLines) + TextAreaStep + extras);
                 }
-                foreach (string time in ResearchOrganizedMain.WidestTimeTexts()) costWidth = Mathf.Max(costWidth, TextWidth(time));
                 CostColumnWidth = costWidth + 2f;
                 Width = Mathf.Ceil(NameOffset + textArea + ItemGap + SeparatorWidth + CostPadding + CostColumnWidth + InnerMargin);
             }
