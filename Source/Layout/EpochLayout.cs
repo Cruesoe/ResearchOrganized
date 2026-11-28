@@ -156,8 +156,7 @@ namespace ResearchOrganized.Layout
                     // An anchor sits right after anything already placed before it (or from the epoch's
                     // first column with nothing placed), even among the starters, in the first column with
                     // room for the batch whose next column has room for its followers and where it can sit
-                    // centered on them. A major anchor with no placed prerequisite, and an era finale, go after everything
-                    // so far; a finale also stands alone in its column.
+                    // centered on them. An era finale goes after everything so far and stands alone in its column.
                     bool followsPlaced = true;
                     int batchColumn = anchorFloor;
                     foreach (int anchor in batch)
@@ -173,7 +172,7 @@ namespace ResearchOrganized.Layout
                         if (!hasPlacedParent) followsPlaced = false;
                     }
                     bool majorBatch = isMajorAnchor[batch[0]];
-                    if (isFinale[batch[0]] || (majorBatch && !followsPlaced)) batchColumn = Math.Max(batchColumn, currentColumn);
+                    if (isFinale[batch[0]]) batchColumn = Math.Max(batchColumn, currentColumn);
                     if (options.trace != null)
                     {
                         var names = new List<string>();

@@ -16,7 +16,7 @@ namespace ResearchOrganized.Layout
         /// <summary>Whether each node is a hub, placed ahead of the followers it claims.</summary>
         public bool[] isAnchor;
 
-        /// <summary>Whether each anchor is a major hub: placed alone, in a new column after everything placed before it.</summary>
+        /// <summary>Whether each anchor is a major hub: never batched with another anchor.</summary>
         public bool[] isMajorAnchor;
 
         /// <summary>Whether each node is its era's finale: the last anchor placed in its epoch, followed only by its own descendants.</summary>

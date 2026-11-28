@@ -51,7 +51,7 @@ namespace ResearchOrganized.Tests
             Run("real modlist Spacer fixture remains stable", RealModlistSpacerFixture);
 
             Run("an anchor holds its own column", AnchorHoldsItsOwnColumn);
-            Run("starter projects are placed before a major anchor", StartersComeBeforeTheAnchor);
+            Run("a major anchor with no prerequisite starts with the starters", StartersComeBeforeTheAnchor);
             Run("an anchor's own followers sit right after it", AnchorFollowersSitAdjacent);
             Run("an anchor centers on its followers", AnchorCentersOnFollowers);
             Run("a later, more specific anchor claims its own descendants", DeeperAnchorClaimsItsOwnBranch);
@@ -65,7 +65,7 @@ namespace ResearchOrganized.Tests
             Run("a capstone with no prerequisites still lands last", CapstoneWithNoPrerequisitesStillLandsLast);
             Run("a capstone sits on the vertical middle of its era", CapstoneSitsMidEra);
 
-            Run("a major anchor with no prerequisite starts a new column", MajorAnchorStandsAlone);
+            Run("a major anchor is never batched with another anchor", MajorAnchorStandsAlone);
             Run("a major anchor with a placed prerequisite sits right after it", MajorAnchorFollowsItsPrerequisite);
             Run("an anchor in a shared column stays centered on its followers", SharedColumnAnchorStaysCentered);
             Run("an era finale lands after every other anchor in its era", FinaleLandsAfterOtherAnchors);
@@ -605,15 +605,8 @@ namespace ResearchOrganized.Tests
 
             var result = TabLayout.Compute(graph, options);
 
-            for (int i = 1; i <= 4; i++)
-            {
-                if (result.Layer[i] >= result.Layer[0])
-                {
-                    IsTrue(false, string.Format("starter {0} did not come before the anchor", i));
-                    return;
-                }
-            }
-            IsTrue(true, "every starter sits left of the anchor");
+            AreEqual(result.Layer[1], result.Layer[0], "major anchor shares the starters' first column");
+            for (int i = 5; i <= 9; i++) AreEqual(result.Layer[0] + 1, result.Layer[i], string.Format("follower {0} sits right after the anchor", i));
         }
 
         private static void AnchorFollowersSitAdjacent()
@@ -978,7 +971,7 @@ namespace ResearchOrganized.Tests
 
         // ---- major and minor anchors------------------------------------------------
 
-        /// <summary>Two ready root anchors with small fans: as minors they share a column, but a major one starts a new column after them.</summary>
+        /// <summary>Two ready root anchors with small fans: as minors they are batched together, but a major one is placed in a batch of its own.</summary>
         private static void MajorAnchorStandsAlone()
         {
             var graph = new LayoutGraph(8);
@@ -986,14 +979,22 @@ namespace ResearchOrganized.Tests
             for (int i = 5; i <= 7; i++) graph.AddEdge(4, i); // anchor 4
 
             var options = AnchorOptions(8, new[] { 0, 4 }, new int[0]);
-            var control = TabLayout.Compute(graph, options);
-            AreEqual(control.Layer[0], control.Layer[4], "as minors, the two anchors share a column");
+            TraceNames(options);
+            TabLayout.Compute(graph, options);
+            IsTrue(options.trace.Exists(line => line.StartsWith("batch [n0, n4]")), "as minors, the two anchors are batched together");
 
             options = AnchorOptions(8, new[] { 0, 4 }, new[] { 4 });
+            TraceNames(options);
             var result = TabLayout.Compute(graph, options);
-            AssertAloneInColumn(result, 4, "major anchor");
-            for (int i = 0; i <= 3; i++)
-                IsTrue(result.Layer[4] > result.Layer[i], string.Format("major anchor comes after project {0}, placed before it", i));
+            IsTrue(options.trace.Exists(line => line.StartsWith("batch [n4]")), "the major anchor is batched alone");
+            AreEqual(result.Layer[0], result.Layer[4], "the major anchor starts in the era's first column too");
+        }
+
+        private static void TraceNames(LayoutOptions options)
+        {
+            options.trace = new List<string>();
+            options.nodeNames = new string[options.epoch.Length];
+            for (int i = 0; i < options.nodeNames.Length; i++) options.nodeNames[i] = "n" + i;
         }
 
         /// <summary>A major anchor with a placed prerequisite sits right after it, without waiting for an unrelated chain to finish.</summary>

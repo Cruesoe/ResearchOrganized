@@ -85,6 +85,12 @@ namespace ResearchOrganized
         public static void ViewSizePostfix(ResearchTabDef tab, ref Vector2 __result)
         {
             if (tab == null) return;
+            __result.y = Mathf.Max(__result.y, TabBottom(tab) + 24f);
+        }
+
+        /// <summary>Bottom edge of the tab's lowest card, in tree pixels.</summary>
+        private static float TabBottom(ResearchTabDef tab)
+        {
             if (!tabBottoms.TryGetValue(tab, out float bottom))
             {
                 bottom = 0f;
@@ -92,7 +98,7 @@ namespace ResearchOrganized
                     if (project.tab == tab) bottom = Mathf.Max(bottom, project.ResearchViewY * 100f + CardMetrics.Height);
                 tabBottoms[tab] = bottom;
             }
-            __result.y = Mathf.Max(__result.y, bottom + 24f);
+            return bottom;
         }
 
         private static void ClearCardCaches()
