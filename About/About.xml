@@ -32,7 +32,7 @@ Compatibility
 - VFE Tribals: its Basics tab takes the Primitive projects.
 - Save Our Ship 2: its Ship and Archotech tabs keep their own projects, even with Combine All Tabs on.
 - Semi Random Research: its button and the settings gear sit side by side.
-- Research: Costs: each project's cost level shows as pips beside its title.
+- Research: Costs: each project's cost level shows as pips under its cost.
 - Anomaly: a knowledge project's category shows as a badge on its icon.
 - Not compatible with Research Icons: the cards have their own icons.
 - UI Rethemed - Core: the research window gets Core's title bar, with the settings and full screen buttons on it, and Core-style project cards.</description>

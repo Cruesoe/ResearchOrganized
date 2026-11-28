@@ -30,8 +30,8 @@ namespace ResearchOrganized
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
         private static readonly Dictionary<ResearchProjectDef, CardText> cardTexts = new Dictionary<ResearchProjectDef, CardText>();
 
-        /// <summary>Draws a card's contents over its face, as Semi Random Research's cards: icon, title, level pips, techprint and
-        /// study counts, and the cost column with the time to finish. Vanilla's own label, cost row and knowledge strip are skipped.</summary>
+        /// <summary>Draws a card's contents over its face, as Semi Random Research's cards: icon, title, techprint and study counts,
+        /// and the cost column with the level pips below the cost. Vanilla's own label, cost row and knowledge strip are skipped.</summary>
         private static void DrawCardContents(Rect rect, ResearchProjectDef project, Color textColor, Color lineColor)
         {
             bool repaint = Event.current.type == EventType.Repaint;
@@ -63,13 +63,6 @@ namespace ResearchOrganized
                     ProjectIcons.Draw(iconRect, project);
                     if (ModsConfig.AnomalyActive && project.knowledgeCategory != null) DrawKnowledgeBadge(rect, project.knowledgeCategory);
 
-                    if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out int level, out int levels))
-                    {
-                        float width = CardMetrics.PipsWidth(levels);
-                        DrawPips(new Rect(right - width, rect.y, width, rect.height), level, levels, PipColor(project));
-                        right -= width + CardMetrics.ItemGap;
-                    }
-
                     Text.Anchor = TextAnchor.MiddleLeft;
                     if (project.RequiredAnalyzedThingCount > 0)
                         right = DrawRequirement(rect, right, StudyTex.Texture, texts.studyText, texts.studyWidth, project.AnalyzedThingsRequirementsMet);
@@ -87,7 +80,19 @@ namespace ResearchOrganized
                 {
                     Text.Anchor = TextAnchor.MiddleCenter;
                     GUI.color = textColor;
-                    Widgets.Label(costRect, texts.costText);
+                    if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out int level, out int levels))
+                    {
+                        // The cost and a row of pips below it, centered as one block in the cost column.
+                        float lineHeight = Text.LineHeightOf(GameFont.Small);
+                        float top = costRect.y + (costRect.height - lineHeight - CardMetrics.PipRowGap - CardMetrics.PipSize) / 2f;
+                        Widgets.Label(new Rect(costRect.x, top, costRect.width, lineHeight), texts.costText);
+                        float width = CardMetrics.PipsWidth(levels);
+                        DrawPips(new Rect(costRect.center.x - width / 2f, top + lineHeight + CardMetrics.PipRowGap, width, CardMetrics.PipSize), level, levels, PipColor(project));
+                    }
+                    else
+                    {
+                        Widgets.Label(costRect, texts.costText);
+                    }
                 }
             }
             finally
@@ -158,7 +163,7 @@ namespace ResearchOrganized
         private static void DrawPips(Rect rect, int level, int levels, Color color)
         {
             GUI.color = color;
-            float y = rect.y + (rect.height - CardMetrics.PipSize) / 2f;
+            float y = rect.y;
             for (int i = 0; i < levels; i++)
             {
                 var pip = new Rect(rect.x + i * (CardMetrics.PipSize + CardMetrics.PipGap), y, CardMetrics.PipSize, CardMetrics.PipSize);

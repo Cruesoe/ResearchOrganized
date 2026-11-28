@@ -22,7 +22,7 @@
   <ResearchOrganized_SuppressEmergenceLines>Suppress Emergence Lines</ResearchOrganized_SuppressEmergenceLines>
   <ResearchOrganized_SuppressEmergenceLinesTip>Hides prerequisite lines into or out of Node Research's emergence nodes unless one end is selected. Turn off to always show those lines.</ResearchOrganized_SuppressEmergenceLinesTip>
   <ResearchOrganized_ShowLevels>Show Research Levels</ResearchOrganized_ShowLevels>
-  <ResearchOrganized_ShowLevelsTip>Shows each project's cost level from Research: Costs as pips beside its title: filled up to its level, with its era's other levels empty.</ResearchOrganized_ShowLevelsTip>
+  <ResearchOrganized_ShowLevelsTip>Shows each project's cost level from Research: Costs as pips under its cost: filled up to its level, with its era's other levels empty.</ResearchOrganized_ShowLevelsTip>
   <ResearchOrganized_RequiresResearchCosts>Requires Research: Costs.</ResearchOrganized_RequiresResearchCosts>
 
   <ResearchOrganized_SectionTabs>Tabs</ResearchOrganized_SectionTabs>

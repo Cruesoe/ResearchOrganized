@@ -22,6 +22,7 @@ namespace ResearchOrganized
         public const float ItemGap = 8f;
         public const float PipSize = 7f;
         public const float PipGap = 3f;
+        public const float PipRowGap = 2f;
         public const int MaxPips = 5;
         public const float RequirementIconSize = 16f;
 
@@ -40,13 +41,13 @@ namespace ResearchOrganized
 
         public static float PipsWidth(int count) => count <= 0 ? 0f : count * PipSize + (count - 1) * PipGap;
 
-        /// <summary>Width a card's title, level pips and techprint and study counts share; titles wrap onto a second line in what's left,
+        /// <summary>Width a card's title and its techprint and study counts share; titles wrap onto a second line in what's left,
         /// and it widens only until every title fits in two.</summary>
         public const float TextAreaWidth = 140f;
         public const int MaxTitleLines = 2;
         private const float TextAreaStep = 10f;
 
-        /// <summary>Measures every title beside its own pips and counts, and the widest cost, and sets the width.</summary>
+        /// <summary>Measures every title beside its own counts, and the widest cost and pip row, and sets the width.</summary>
         public static void Measure()
         {
             GameFont font = Text.Font;
@@ -64,9 +65,10 @@ namespace ResearchOrganized
                 foreach (ResearchProjectDef project in projects)
                 {
                     costWidth = Mathf.Max(costWidth, TextWidth(ResearchOrganizedMain.FormatPoints(ShownCost(project))));
+                    if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out _, out int levels)) costWidth = Mathf.Max(costWidth, PipsWidth(levels));
                     string label = project.LabelCap;
                     float title = TextWidth(label);
-                    float extras = ExtrasWidth(project);
+                    float extras = RequirementsWidth(project);
                     if (title <= textArea - extras) continue;
                     if (canMeasureWrap)
                         while (textArea - extras < title && Text.CalcHeight(label, Mathf.Max(1f, textArea - extras)) > twoLines) textArea += TextAreaStep;
@@ -92,14 +94,6 @@ namespace ResearchOrganized
         /// before that (the main menu pass). Loading a game reruns the pass with the adjusted cost.</summary>
         private static float ShownCost(ResearchProjectDef project) =>
             Current.Game?.World?.factionManager?.OfPlayer != null ? project.CostApparent : project.Cost;
-
-        /// <summary>Width of the level pips and techprint and study counts shown after a title; 0 for projects with none.</summary>
-        private static float ExtrasWidth(ResearchProjectDef project)
-        {
-            float width = RequirementsWidth(project);
-            if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out _, out int levels)) width += ItemGap + PipsWidth(levels);
-            return width;
-        }
 
         /// <summary>Width of the techprint and study counts shown after a title; 0 for projects with neither.</summary>
         public static float RequirementsWidth(ResearchProjectDef project)
