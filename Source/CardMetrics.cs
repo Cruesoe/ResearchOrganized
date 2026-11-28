@@ -63,7 +63,7 @@ namespace ResearchOrganized
                 float costWidth = 0f;
                 foreach (ResearchProjectDef project in projects)
                 {
-                    costWidth = Mathf.Max(costWidth, TextWidth(ResearchOrganizedMain.FormatPoints(project.CostApparent)));
+                    costWidth = Mathf.Max(costWidth, TextWidth(ResearchOrganizedMain.FormatPoints(ShownCost(project))));
                     string label = project.LabelCap;
                     float title = TextWidth(label);
                     float extras = ExtrasWidth(project);
@@ -87,6 +87,11 @@ namespace ResearchOrganized
                 Text.WordWrap = wrap;
             }
         }
+
+        /// <summary>The cost a card shows: adjusted for the player's tech level once a game has a player faction, the base cost
+        /// before that (the main menu pass). Loading a game reruns the pass with the adjusted cost.</summary>
+        private static float ShownCost(ResearchProjectDef project) =>
+            Current.Game?.World?.factionManager?.OfPlayer != null ? project.CostApparent : project.Cost;
 
         /// <summary>Width of the level pips and techprint and study counts shown after a title; 0 for projects with none.</summary>
         private static float ExtrasWidth(ResearchProjectDef project)
