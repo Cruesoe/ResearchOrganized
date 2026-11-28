@@ -1,10 +1,10 @@
-# Checks run by Deploy-Mod before deploying: layout tests, and translation keys match the source.
+# Layout tests, and translation keys match the source.
 param([string]$RimWorldRoot)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $failures = New-Object System.Collections.Generic.List[string]
 
-# Layout core tests (console exe; exit code 0 means every check passed)
+# Layout core tests; exit code 0 means every check passed.
 & dotnet run --project (Join-Path $root 'Tests\ResearchOrganized.Tests.csproj') -c Release --nologo | Select-Object -Last 1
 if ($LASTEXITCODE -ne 0) { $failures.Add('Layout tests failed') }
 

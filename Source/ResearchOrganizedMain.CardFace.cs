@@ -30,8 +30,7 @@ namespace ResearchOrganized
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
         private static readonly Dictionary<ResearchProjectDef, CardText> cardTexts = new Dictionary<ResearchProjectDef, CardText>();
 
-        /// <summary>Draws a card's contents over its face, as Semi Random Research's cards: icon, title, techprint and study counts,
-        /// and the cost column with the level pips below the cost. Vanilla's own label, cost row and knowledge strip are skipped.</summary>
+        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column with level pips; vanilla's label, cost row and knowledge strip are skipped.</summary>
         private static void DrawCardContents(Rect rect, ResearchProjectDef project, Color textColor, Color lineColor)
         {
             bool repaint = Event.current.type == EventType.Repaint;
@@ -107,7 +106,7 @@ namespace ResearchOrganized
         private static string hiddenLabel;
         private static string HiddenLabel => hiddenLabel ?? (hiddenLabel = $"({"UnknownResearch".Translate()})");
 
-        /// <summary>The project's texts, rebuilt when its progress, cost, requirements or the speed record change.</summary>
+        /// <summary>Rebuilt when progress, cost, requirements or the speed record change.</summary>
         private static CardText TextsFor(ResearchProjectDef project)
         {
             if (!cardTexts.TryGetValue(project, out CardText texts))
@@ -138,7 +137,7 @@ namespace ResearchOrganized
 
         public static string FormatPoints(float points) => points % 1f == 0f || points >= 100f ? points.ToString("N0") : points.ToString("0.#");
 
-        /// <summary>A techprint or study count right-aligned at <paramref name="right"/>; returns the new right edge.</summary>
+        /// <summary>Returns the new right edge.</summary>
         private static float DrawRequirement(Rect rect, float right, Texture2D icon, string text, float textWidth, bool met)
         {
             if (text == null) return right;
@@ -150,7 +149,6 @@ namespace ResearchOrganized
             return iconX - CardMetrics.ItemGap;
         }
 
-        /// <summary>Anomaly's knowledge category, as a small badge in the icon box's bottom-left corner.</summary>
         private static void DrawKnowledgeBadge(Rect card, KnowledgeCategoryDef category)
         {
             var badge = new Rect(card.x + 2f, card.yMax - BadgeSize - 2f, BadgeSize, BadgeSize);
@@ -172,14 +170,13 @@ namespace ResearchOrganized
             GUI.color = Color.white;
         }
 
-        /// <summary>The era's color, lightened so the pips stand out on the card.</summary>
         private static Color PipColor(ResearchProjectDef project)
         {
             Color era = ResearchOrganizedMod.settings.disableCustomColors ? Color.white : ResolveColorSet(project).finished;
             return Color.Lerp(era, Color.white, 0.45f);
         }
 
-        /// <summary>A white disc, filled or as a ring, tinted by GUI.color when drawn. Built in code so the mod ships no texture.</summary>
+        /// <summary>Built in code so the mod ships no texture.</summary>
         private static Texture2D BuildPipTexture(int size, bool filled)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -199,7 +196,6 @@ namespace ResearchOrganized
             return texture;
         }
 
-        /// <summary>ResearchProjectDef.GetTip postfix: adds the project's level and its Anomaly knowledge category.</summary>
         public static void AppendCardTip(ResearchProjectDef __instance, ref string __result)
         {
             if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(__instance, out int level, out int levels))

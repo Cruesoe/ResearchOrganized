@@ -23,26 +23,19 @@ namespace ResearchOrganized
         /// <summary>Vanilla widens Anomaly knowledge cards by 14 px for their category strip; the new cards show it as a badge instead.</summary>
         public static float KnowledgeStripWidth() => 0f;
 
-        /// <summary>Stands in for the card label vanilla draws; the card draws its own title.</summary>
         public static void SkipCardLabel(Rect rect, string label)
         {
         }
 
-        /// <summary>Stands in for vanilla's cost row; the card draws its own cost column.</summary>
         public static void SkipBottomRow(MainTabWindow_Research window, Rect rect, ResearchProjectDef project, Color techprintColor, Color studiedColor)
         {
         }
 
-        /// <summary>Stands in for vanilla's knowledge category strip; the card draws it as a badge.</summary>
         public static void SkipKnowledgeStrip(Rect position, Texture image, ScaleMode scaleMode)
         {
         }
 
-        /// <summary>
-        /// ListProjects and ViewSize transpiler: vanilla's fixed 140 x 50 card and its 25 px line height become the
-        /// measured card size, the knowledge strip's 14 px goes, and in ListProjects vanilla's label, cost row and strip
-        /// are skipped. Leaves the method untouched, with a warning, when the constants aren't found.
-        /// </summary>
+        /// <summary>ListProjects and ViewSize transpiler: vanilla's fixed card size becomes the measured one; leaves the method untouched, with a warning, when the constants aren't found.</summary>
         public static IEnumerable<CodeInstruction> CardSizeTranspiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
             var list = new List<CodeInstruction>(instructions);
@@ -88,7 +81,6 @@ namespace ResearchOrganized
             __result.y = Mathf.Max(__result.y, TabBottom(tab) + 24f);
         }
 
-        /// <summary>Bottom edge of the tab's lowest card, in tree pixels.</summary>
         private static float TabBottom(ResearchTabDef tab)
         {
             if (!tabBottoms.TryGetValue(tab, out float bottom))

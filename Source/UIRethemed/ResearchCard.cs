@@ -6,7 +6,6 @@ using Verse;
 
 namespace ResearchOrganizedUIRethemed
 {
-    /// <summary>Draws the research window's project cards as Core cards: rounded fill and progress, outline and hover glow. Text stays vanilla's.</summary>
     [StaticConstructorOnStartup]
     public static class ResearchCard
     {

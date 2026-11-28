@@ -18,11 +18,7 @@ namespace ResearchOrganized
         // A left-button drag that pans the tree, from the button going down until it comes up. Lifetime: window, reset on open.
         private static bool treeDragging;
 
-        /// <summary>
-        /// DrawRightRect transpiler: the scroll view gets the tree's full height instead of the window's, the mouse wheel
-        /// goes through <see cref="ScrollTree"/>, and the scroll to the selected or searched project works vertically too.
-        /// Leaves the method untouched, with a warning, when the calls aren't found.
-        /// </summary>
+        /// <summary>DrawRightRect transpiler: a full-height scroll view, the mouse wheel through <see cref="ScrollTree"/>, and a vertical scroll to the selected project; leaves the method untouched, with a warning, when the calls aren't found.</summary>
         public static IEnumerable<CodeInstruction> TreeScrollTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             var list = new List<CodeInstruction>(instructions);
@@ -52,15 +48,13 @@ namespace ResearchOrganized
             return list;
         }
 
-        /// <summary>The scroll view's height: vanilla's, or the current tab's tree with its padding when that is taller.</summary>
         public static float TreeViewHeight(float vanillaHeight, MainTabWindow_Research window)
         {
             ResearchTabDef tab = window.CurTab;
             return tab == null ? vanillaHeight : Mathf.Max(vanillaHeight, TabBottom(tab) + 2f * TreeInset);
         }
 
-        /// <summary>Stands in for Widgets.ScrollHorizontal: the wheel scrolls sideways, or up and down with Shift, and dragging
-        /// empty space with the left button pans the tree.</summary>
+        /// <summary>The wheel scrolls sideways, or vertically with Shift; dragging empty space pans the tree.</summary>
         public static void ScrollTree(Rect outRect, ref Vector2 scrollPosition, Rect viewRect, float scrollWheelSpeed)
         {
             Event current = Event.current;
@@ -109,7 +103,6 @@ namespace ResearchOrganized
             scrollPosition.y = Mathf.Clamp(scrollPosition.y, 0f, Mathf.Max(0f, viewRect.height - outRect.height + ScrollbarSize));
         }
 
-        /// <summary>Whether a point in the scroll view's content is on a card of the open tab.</summary>
         private static bool OverCard(Vector2 point)
         {
             ResearchTabDef tab = Find.WindowStack.WindowOfType<MainTabWindow_Research>()?.CurTab;

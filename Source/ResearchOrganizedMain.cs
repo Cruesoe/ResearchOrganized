@@ -40,7 +40,6 @@ namespace ResearchOrganized
 
             var harmony = new Harmony(HarmonyId);
 
-            // Card colors, and skipping lines between eras on the combined tab and to emergence nodes.
             var listProjectsMethod = AccessTools.Method(typeof(MainTabWindow_Research), "ListProjects");
             if (listProjectsMethod != null)
             {
@@ -50,7 +49,6 @@ namespace ResearchOrganized
                 harmony.Patch(listProjectsMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CardSizeTranspiler)));
             }
 
-            // Cards are one measured size, so the scroll area and lines follow it.
             var viewSizeMethod = AccessTools.Method(typeof(MainTabWindow_Research), "ViewSize");
             if (viewSizeMethod != null)
             {
@@ -58,19 +56,16 @@ namespace ResearchOrganized
                     postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ViewSizePostfix)));
             }
 
-            // The card's tooltip gains its level and Anomaly knowledge category.
             harmony.Patch(AccessTools.Method(typeof(ResearchProjectDef), nameof(ResearchProjectDef.GetTip)),
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(AppendCardTip)));
 
-            // Reruns the pass as each game starts, after every mod's static constructor, to catch
-            // research defs created there (Node Research's emergence nodes) after this one ran.
+            // Reruns the pass as each game starts, to catch research defs created in static constructors (Node Research's emergence nodes).
             var finalizeInitMethod = AccessTools.Method(typeof(Game), nameof(Game.FinalizeInit));
             if (finalizeInitMethod != null)
             {
                 harmony.Patch(finalizeInitMethod, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(OnGameFinalizeInit)));
             }
 
-            // Tab tooltips get live project and research point counts.
             var researchTabRecordType = AccessTools.Inner(typeof(MainTabWindow_Research), "ResearchTabRecord");
             var tabTipMethod = researchTabRecordType != null ? AccessTools.Method(researchTabRecordType, "GetTip") : null;
             if (tabTipMethod != null)
@@ -84,7 +79,6 @@ namespace ResearchOrganized
                     new[] { typeof(ResearchTabDef), typeof(string), typeof(Action), typeof(Func<bool>) });
             }
 
-            // Tab strip upkeep: hidden tabs are dropped and labels kept current (with counts when that setting is on) as the window draws.
             researchWindowTabsField = AccessTools.Field(typeof(MainTabWindow_Research), "tabs");
             var doWindowContentsMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DoWindowContents");
             if (doWindowContentsMethod != null && researchWindowTabsField != null && researchTabRecordDefField != null)
@@ -96,9 +90,7 @@ namespace ResearchOrganized
                 harmony.Patch(doWindowContentsMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(UpdateTabLabelsWithCounts)));
             }
 
-            // A small gear in the corner of the research window's left panel that opens this
-            // mod's settings. Semi Random Research draws its own button in that same corner
-            // from the same method, so ours sits just left of it when that mod is loaded.
+            // Semi Random Research draws its own button in that corner from the same method; ours sits just left of it.
             var drawLeftRectMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawLeftRect");
             if (drawLeftRectMethod != null)
             {
@@ -106,7 +98,6 @@ namespace ResearchOrganized
             }
             semiRandomResearchActive = SemiRandomResearchPatchTypes.Any(name => AccessTools.TypeByName(name) != null);
 
-            // Full screen: the window grows to the screen's height and the layout fits as many projects per column as that allows.
             if (doWindowContentsMethod != null)
             {
                 harmony.Patch(doWindowContentsMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ApplyFullScreenSize)));
@@ -118,7 +109,6 @@ namespace ResearchOrganized
                     postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(FullScreenInitialSize)));
             }
 
-            // With UI Rethemed - Core, the window gets Core's title bar above vanilla's contents.
             if (doWindowContentsMethod != null)
             {
                 harmony.Patch(doWindowContentsMethod,
@@ -136,7 +126,6 @@ namespace ResearchOrganized
                 harmony.Patch(preOpenMethod, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(KeepScrollOnReopen)));
             }
 
-            // Cached tab counts are dropped whenever research progress can complete or reset a project.
             var invalidateStats = new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(InvalidateTabStats));
             var statNames = new HashSet<string> { nameof(ResearchManager.FinishProject), nameof(ResearchManager.AddProgress), nameof(ResearchManager.ApplyKnowledge),
                 nameof(ResearchManager.ResetAllProgress), nameof(ResearchManager.DebugSetAllProjectsFinished) };
@@ -157,8 +146,7 @@ namespace ResearchOrganized
             OrganizeTabsAndLayout();
         }
 
-        /// <summary>The single tab every project lands on under "Combine All Tabs", or null when
-        /// the option is off.</summary>
+        /// <summary>Null when "Combine All Tabs" is off.</summary>
         private static ResearchTabDef CombinedTab =>
             ResearchOrganizedMod.settings.combineAllTabs ? DefDatabase<ResearchTabDef>.GetNamed(MainTabDef, false) : null;
 
@@ -208,15 +196,13 @@ namespace ResearchOrganized
                     }
                 }
 
-                // Copies researchViewX/Y into the private x/y the window draws from; its overlap nudge
-                // only touches cards closer than this layout ever places them.
+                // Copies researchViewX/Y into the private x/y the window draws from; its overlap nudge never triggers for this layout.
                 ResearchProjectDef.GenerateNonOverlappingCoordinates();
 
                 // Tells Node Research where its parked projects went, so its window re-collapses them.
                 NodeResearchCompat.SyncTabs();
 
-                // Tabs may have been hidden, restored or re-indexed; the research window keeps a
-                // tab strip and current tab of its own that must follow. No-op outside a game.
+                // The research window keeps its own tab strip and current tab, which must follow; no-op outside a game.
                 RefreshOpenResearchWindow();
             }
             catch (Exception ex) { Log.Error($"[Research: Organized] Master Organizer Error: {ex}"); }
@@ -270,8 +256,7 @@ namespace ResearchOrganized
                 ProcessLinks(config.visibleLinks, false);
             }
 
-            // When a configured override replaces an ignored built-in tab, let the empty
-            // built-in tab be removed rather than retaining two tabs for the same era.
+            // When an override replaces an ignored built-in tab, the empty built-in tab is removed.
             foreach (var pair in TechLevelTabOverrides)
                 IgnoredTabs.Remove("Tab" + pair.Key);
         }

@@ -2,12 +2,7 @@ using System.Collections.Generic;
 
 namespace ResearchOrganized.Layout
 {
-    /// <summary>
-    /// Lays out one research tab. Cycles (a mod's malformed prerequisites) are broken first so
-    /// the rest of the pipeline can assume a clean DAG; the actual placement is
-    /// <see cref="EpochLayout"/>, which knows nothing about RimWorld and is covered by the
-    /// test project.
-    /// </summary>
+    /// <summary>Breaks cycles (a mod's malformed prerequisites) so the placement in <see cref="EpochLayout"/> can assume a DAG.</summary>
     public static class TabLayout
     {
         public static LayoutResult Compute(LayoutGraph graph, LayoutOptions options)
@@ -39,9 +34,7 @@ namespace ResearchOrganized.Layout
             var isFinale = options.isFinale ?? new bool[graph.NodeCount];
             EpochLayout.Compute(broken.Acyclic, options, epoch, isAnchor, isMajorAnchor, isFinale, anchorOrder, tieRank, isCapstone, column, row);
 
-            // Columns come from every link; rows are tidied against the ones with a connector on
-            // screen. A hidden prerequisite still puts a card to the right of what it needs, but
-            // never drags one up or down to untangle a line nobody can see.
+            // Columns come from every link; rows are tidied only against drawn connectors.
             var drawn = broken.Acyclic.DrawnOnly();
             result.InitialCrossings = CrossingCounter.Count(drawn, column, row, options.xStep, options.yStep);
             RowOptimizer.Improve(drawn, options, isAnchor, column, row);
@@ -58,14 +51,7 @@ namespace ResearchOrganized.Layout
             return result;
         }
 
-        /// <summary>
-        /// Lays out each bucket as if it were a tab of its own, then sets the buckets side by
-        /// side in ascending bucket order with a <paramref name="gapColumns"/>-column gap (fractions allowed)
-        /// between them, so a later bucket never starts before an earlier one ends. The gap is in X only:
-        /// <see cref="LayoutResult.Layer"/> numbers columns across buckets without it. An edge
-        /// between two buckets never steers placement, the same as an edge between two tabs.
-        /// Crossing counts are summed per bucket.
-        /// </summary>
+        /// <summary>Lays out each bucket as its own tab, side by side in ascending order with a <paramref name="gapColumns"/>-column gap in X only; edges between buckets never steer placement.</summary>
         public static LayoutResult ComputeBuckets(LayoutGraph graph, LayoutOptions options, int[] bucket, float gapColumns)
         {
             if (options == null) options = new LayoutOptions();
@@ -146,10 +132,7 @@ namespace ResearchOrganized.Layout
             return result;
         }
 
-        /// <summary>
-        /// Puts each capstone back on the vertical middle of the other projects in its era once
-        /// row optimization has finished; each capstone has a column to itself, so nothing collides.
-        /// </summary>
+        /// <summary>Recenters each capstone on the rest of its era after row optimization; each has its own column, so nothing collides.</summary>
         private static void CenterCapstones(int[] epoch, bool[] isCapstone, int[] row)
         {
             var minRow = new Dictionary<int, int>();

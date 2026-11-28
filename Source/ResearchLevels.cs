@@ -6,8 +6,7 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>Reads the cost level Research: Costs tags each project with (its ResearchLevelExtension), by type and field
-    /// name so there is no reference to that mod. Inert without it: no project has a level. Lifetime: session.</summary>
+    /// <summary>Reads Research: Costs' ResearchLevelExtension by type and field name; inert without it. Lifetime: session.</summary>
     public static class ResearchLevels
     {
         public const string PackageId = "cruesoe.research.costs";
@@ -32,7 +31,6 @@ namespace ResearchOrganized
 
         public static bool ShowLevels => ResearchOrganizedMod.settings.showResearchLevels && Available;
 
-        /// <summary>The project's level and its era's level count, when Research: Costs set it.</summary>
         public static bool TryGet(ResearchProjectDef project, out int level, out int levels)
         {
             level = levels = 0;

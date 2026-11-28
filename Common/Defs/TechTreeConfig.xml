@@ -101,8 +101,7 @@
 
   </ResearchOrganized.ResearchOrganizedConfig>
 
-  <!-- Node Research adds a linked Neolithic emergence node to the Animal era. Keep the
-       resulting Basics graph within the vanilla research viewport without overlapping cards. -->
+  <!-- Node Research adds a linked Neolithic emergence node to the Animal era; this keeps the Basics graph within the vanilla viewport without overlapping cards. -->
   <ResearchOrganized.ResearchOrganizedConfig MayRequire="ferny.noderesearch">
     <defName>NodeResearchVfeTribalsBasicsLayout</defName>
     <targetTabs>

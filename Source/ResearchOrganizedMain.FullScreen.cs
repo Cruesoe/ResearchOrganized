@@ -22,10 +22,10 @@ namespace ResearchOrganized
         private static bool fullScreenApplied;
         private static bool resizedThisFrame;
 
-        /// <summary>Height the full screen tree area had when last measured; 0 until the window has drawn in full screen.</summary>
+        /// <summary>0 until the window has drawn in full screen.</summary>
         private static float measuredTreeHeight;
 
-        /// <summary>The tree height the current layout was built for; 0 for the normal layout.</summary>
+        /// <summary>0 for the normal layout.</summary>
         private static float layoutTreeHeight;
 
         private static float WantedLayoutTreeHeight => ResearchOrganizedMod.settings.fullScreenResearch ? measuredTreeHeight : 0f;
@@ -33,18 +33,14 @@ namespace ResearchOrganized
         private static int RowsFor(float treeHeight, float yStep) =>
             treeHeight <= 0f ? 0 : Mathf.FloorToInt((treeHeight - CardMetrics.Height) / (yStep * PixelsPerY)) + 1;
 
-        /// <summary>Projects per column that fit the full screen tree the layout is being built for; 0 outside full screen.</summary>
+        /// <summary>0 outside full screen.</summary>
         public static int FullScreenRows(float yStep) => RowsFor(layoutTreeHeight, yStep);
 
-        /// <summary>Called as a layout pass starts: it is built for the current full screen tree height.</summary>
         private static void CaptureLayoutTreeHeight() => layoutTreeHeight = WantedLayoutTreeHeight;
 
         private static int EffectiveRows(float treeHeight) => Mathf.Max(GlobalMaxNodesPerColumn, RowsFor(treeHeight, GlobalYStep * CardMetrics.RowStepFactor));
 
-        /// <summary>
-        /// A white full-screen icon, tinted when drawn: four corner brackets pointing outwards to enter,
-        /// or inwards to exit. Each pixel is 4x4 supersampled; coordinates are folded into the top-left quadrant.
-        /// </summary>
+        /// <summary>Brackets point outwards to enter, inwards to exit; 4x4 supersampled, coordinates folded into the top-left quadrant.</summary>
         private static Texture2D BuildFullScreenTexture(int size, bool exit)
         {
             const int samples = 4;
@@ -106,7 +102,6 @@ namespace ResearchOrganized
             }
         }
 
-        /// <summary>DrawRightRect prefix: measures the height left for projects below the tab strip in full screen.</summary>
         public static void MeasureTreeHeight(MainTabWindow_Research __instance, Rect rightOutRect, float maxTabX)
         {
             if (!ResearchOrganizedMod.settings.fullScreenResearch || resizedThisFrame || Event.current.type != EventType.Layout) return;

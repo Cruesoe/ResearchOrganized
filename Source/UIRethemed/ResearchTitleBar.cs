@@ -7,7 +7,6 @@ using Verse;
 
 namespace ResearchOrganizedUIRethemed
 {
-    /// <summary>Gives the vanilla research window UI Rethemed - Core's title bar, with the settings and full screen buttons on it.</summary>
     [StaticConstructorOnStartup]
     public static class ResearchTitleBar
     {

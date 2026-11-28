@@ -6,12 +6,7 @@ using ResearchOrganized.Layout;
 
 namespace ResearchOrganized.Tests
 {
-    /// <summary>
-    /// Rebuilds a tab from an in-game layout log (the "Write Layout Log" setting) and lays it out
-    /// again with the current code, so a change can be judged against the real tree.
-    ///
-    ///   ResearchOrganized.Tests.exe replay &lt;Player.log&gt; &lt;tabName&gt; [maxNodesPerColumn]
-    /// </summary>
+    /// <summary>Lays a tab from an in-game layout log ("Write Layout Log") out again with the current code. Usage: ResearchOrganized.Tests.exe replay &lt;Player.log&gt; &lt;tabName&gt; [maxNodesPerColumn]</summary>
     internal static class Replay
     {
         private static readonly Regex HeaderPattern = new Regex(@"Layout log for tab '([^']+)' \(\d+ projects;.* max (\d+) per column");

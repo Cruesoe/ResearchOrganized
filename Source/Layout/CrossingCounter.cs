@@ -3,15 +3,7 @@ using System.Collections.Generic;
 
 namespace ResearchOrganized.Layout
 {
-    /// <summary>
-    /// Counts unique pairs of rendered prerequisite connectors that intersect. The research
-    /// window draws a straight line from the prerequisite card's right edge to the dependent
-    /// card's left edge, at 190 pixels per X unit and 100 pixels per Y unit; the card's width and
-    /// line height are set by the mod for the cards it draws (vanilla's 140 and 25 by default).
-    ///
-    /// Every edge handed here is taken to be a line on screen. Links drawn with nothing between
-    /// them are the caller's to filter out, with <see cref="LayoutGraph.DrawnOnly"/>.
-    /// </summary>
+    /// <summary>Counts pairs of prerequisite connectors that intersect, at 190 px per X unit and 100 per Y unit; filtering to drawn links is the caller's, with <see cref="LayoutGraph.DrawnOnly"/>.</summary>
     public static class CrossingCounter
     {
         private const double PixelsPerX = 190.0;

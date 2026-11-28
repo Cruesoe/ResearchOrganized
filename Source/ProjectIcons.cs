@@ -7,8 +7,7 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>A research card's icon, picked as Semi Random Research picks its cards' icons: Node Research's era icon for
-    /// an emergence project, else the icon of the first thing the project unlocks, else none. Lifetime: session (defs don't change after load).</summary>
+    /// <summary>Picked as Semi Random Research picks its icons: Node Research's era icon for an emergence project, else the first unlock's icon. Lifetime: session.</summary>
     public static class ProjectIcons
     {
         private sealed class Entry
@@ -63,7 +62,6 @@ namespace ResearchOrganized
             return entry;
         }
 
-        /// <summary>Node Research's era icon for the era an emergence project leads to; null for other projects.</summary>
         private static Texture2D EmergenceIcon(ResearchProjectDef project)
         {
             if (project.modExtensions == null) return null;

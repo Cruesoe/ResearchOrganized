@@ -4,11 +4,7 @@ using ResearchOrganized.Layout;
 
 namespace ResearchOrganized.Tests
 {
-    /// <summary>
-    /// Assertions over the layout core. No test framework on purpose: a plain console exe
-    /// needs no package restore, so this runs anywhere the mod itself builds.
-    /// Exit code 0 means everything passed.
-    /// </summary>
+    /// <summary>Layout core assertions as a plain console exe; exit code 0 means everything passed.</summary>
     internal static class Program
     {
         private static int failures;
@@ -78,8 +74,6 @@ namespace ResearchOrganized.Tests
                 : string.Format("FAIL - {0} failed check(s) of {1}", failures, checks));
             return failures == 0 ? 0 : 1;
         }
-
-        // ---- basics ---------------------------------------------------------------
 
         private static void EmptyGraph()
         {
@@ -410,11 +404,7 @@ namespace ResearchOrganized.Tests
             IsTrue(columns <= 8, string.Format("used {0} columns for 80 projects at 10 per column", columns));
         }
 
-        /// <summary>
-        /// The greedy placer fills a column top-down from whatever row the parent it followed
-        /// suggests. Two siblings placed back-to-back should not have a gap forced between
-        /// them just because of iteration order.
-        /// </summary>
+        /// <summary>Two siblings placed back-to-back get no forced gap between them.</summary>
         private static void SiblingsLandConsecutively()
         {
             var graph = new LayoutGraph(9);
@@ -547,14 +537,7 @@ namespace ResearchOrganized.Tests
             return true;
         }
 
-        // ---- the anchor / epoch model -----------------------------------------------
-
-        /// <summary>
-        /// The case that motivated restoring this engine. A hub marked as an anchor must hold
-        /// a column of its own instead of being placed inline with its siblings at the same
-        /// depth - that is what let Electricity sit among a hundred other projects instead of
-        /// getting its own column with its two dozen followers after it.
-        /// </summary>
+        /// <summary>A hub marked as an anchor holds a column of its own instead of sitting inline with its siblings at the same depth.</summary>
         private static void AnchorHoldsItsOwnColumn()
         {
             var graph = new LayoutGraph(30);
@@ -583,10 +566,7 @@ namespace ResearchOrganized.Tests
             IsTrue(true, "the anchor's column holds nothing but the anchor");
         }
 
-        /// <summary>
-        /// Drug production, Heavy bridges and Piano do not need Electricity and are cheaper -
-        /// they should be placed ahead of it, not scattered behind its follower block.
-        /// </summary>
+        /// <summary>Cheaper projects that don't need the anchor are placed ahead of it, not behind its follower block.</summary>
         private static void StartersComeBeforeTheAnchor()
         {
             var graph = new LayoutGraph(10);
@@ -631,10 +611,7 @@ namespace ResearchOrganized.Tests
             AreEqual(1, earliest - result.Layer[0], "followers start in the very next column after the anchor");
         }
 
-        /// <summary>
-        /// The anchor should read level with the middle of its own fan, not pinned to row
-        /// zero regardless of where its followers land.
-        /// </summary>
+        /// <summary>The anchor sits level with the middle of its fan.</summary>
         private static void AnchorCentersOnFollowers()
         {
             var graph = new LayoutGraph(10);
@@ -664,11 +641,7 @@ namespace ResearchOrganized.Tests
             IsTrue(anchorRow >= minRow && anchorRow <= maxRow, "the anchor sits within its own followers' span");
         }
 
-        /// <summary>
-        /// A project needing both a broad early anchor and a more specific later one (say,
-        /// Electricity and Machining) should read as belonging to the closer, more specific
-        /// hub - not get pulled back to sit under the earlier, broader one.
-        /// </summary>
+        /// <summary>A project needing a broad early anchor and a more specific later one belongs to the later one.</summary>
         private static void DeeperAnchorClaimsItsOwnBranch()
         {
             var graph = new LayoutGraph(12);
@@ -725,8 +698,7 @@ namespace ResearchOrganized.Tests
         private static void EpochsAdvanceLeftToRight()
         {
             var graph = new LayoutGraph(6);
-            // No edges between epochs - a combined tab mixing tech levels, as
-            // "use a single main tab" produces.
+            // No edges between epochs: a combined tab mixing tech levels.
             var options = new LayoutOptions
             {
                 maxNodesPerColumn = 10,
@@ -746,8 +718,7 @@ namespace ResearchOrganized.Tests
 
         private static void EraBucketsNeverOverlap()
         {
-            // Bucket 1 (Animal) is a wide chain; bucket 2 (Neolithic) has a project that an
-            // Animal project depends on - a backward edge that must not pull Neolithic left.
+            // Bucket 1 (Animal) is a wide chain; bucket 2 (Neolithic) has a project an Animal project depends on, which must not pull Neolithic left.
             var graph = new LayoutGraph(9);
             for (int i = 0; i < 5; i++) graph.AddEdge(i, i + 1); // 0..5 Animal chain
             graph.AddEdge(6, 7);                                 // Neolithic
@@ -879,11 +850,7 @@ namespace ResearchOrganized.Tests
             }
         }
 
-        /// <summary>
-        /// An era's "advance to the next tech level" node (Node Research's Emergence nodes,
-        /// for one) must read as the last thing in its era, even when it does carry real
-        /// prerequisites into a hub's fan.
-        /// </summary>
+        /// <summary>An era's capstone reads as the last thing in its era, even with real prerequisites in a hub's fan.</summary>
         private static void CapstoneLandsLast()
         {
             var graph = new LayoutGraph(11);
@@ -914,8 +881,7 @@ namespace ResearchOrganized.Tests
         {
             var graph = new LayoutGraph(6);
             for (int i = 1; i <= 4; i++) graph.AddEdge(0, i);
-            // node 5 is the capstone, with no edges at all - as Node Research creates one
-            // before its own prerequisite-wiring pass runs.
+            // Node 5 is the capstone, with no edges, as Node Research creates one before wiring its prerequisites.
 
             var options = new LayoutOptions
             {
@@ -969,8 +935,6 @@ namespace ResearchOrganized.Tests
             IsTrue(capstoneRow == (min + max) / 2, string.Format("capstone on row {0}, era spans rows {1}-{2}", capstoneRow, min, max));
         }
 
-        // ---- major and minor anchors------------------------------------------------
-
         /// <summary>Two ready root anchors with small fans: as minors they are batched together, but a major one is placed in a batch of its own.</summary>
         private static void MajorAnchorStandsAlone()
         {
@@ -1012,10 +976,7 @@ namespace ResearchOrganized.Tests
             IsTrue(result.Layer[6] < result.Layer[5], "major anchor does not wait for the unrelated chain");
         }
 
-        /// <summary>
-        /// An anchor whose centered row is taken in the column after its prerequisite moves right
-        /// instead of sitting off-center beside its followers (the Multi-analyzer case).
-        /// </summary>
+        /// <summary>An anchor whose centered row is taken in the column after its prerequisite moves right instead of sitting off-center (the Multi-analyzer case).</summary>
         private static void SharedColumnAnchorStaysCentered()
         {
             var graph = new LayoutGraph(22);
@@ -1038,10 +999,7 @@ namespace ResearchOrganized.Tests
             AreEqual((minRow + maxRow) / 2, RowOf(result, 16, options), "anchor sits on its followers' center row");
         }
 
-        /// <summary>
-        /// An era finale (Starflight basics) is placed after every other anchor in its era, even
-        /// one ordered and ready before them, with only its own descendants behind it.
-        /// </summary>
+        /// <summary>An era finale is placed after every other anchor in its era, with only its own descendants behind it.</summary>
         private static void FinaleLandsAfterOtherAnchors()
         {
             var graph = new LayoutGraph(14);
@@ -1063,10 +1021,7 @@ namespace ResearchOrganized.Tests
                 IsTrue(result.Layer[i] > result.Layer[0], string.Format("finale's descendant {0} comes after it", i));
         }
 
-        /// <summary>
-        /// An anchor whose prerequisite is a starter sits right after that starter, inside the
-        /// starter columns, rather than after every starter (the Standard mechtech case).
-        /// </summary>
+        /// <summary>An anchor whose prerequisite is a starter sits right after that starter, not after every starter (the Standard mechtech case).</summary>
         private static void AnchorFollowsStarterPrerequisite()
         {
             var graph = new LayoutGraph(12);
@@ -1082,10 +1037,7 @@ namespace ResearchOrganized.Tests
             IsTrue(result.Layer[5] < result.Layer[3], "anchor sits inside the starter columns");
         }
 
-        /// <summary>
-        /// A minor anchor with no prerequisites starts with the starters in the era's first column,
-        /// not after all of them (the Smithing case).
-        /// </summary>
+        /// <summary>A minor anchor with no prerequisites starts in the era's first column (the Smithing case).</summary>
         private static void RootMinorAnchorJoinsStarters()
         {
             var graph = new LayoutGraph(10);
@@ -1127,8 +1079,6 @@ namespace ResearchOrganized.Tests
             }
             IsTrue(true, name + " is alone in its column");
         }
-
-        // ---- helpers --------------------------------------------------------------
 
         private static int RowOf(LayoutResult result, int node, LayoutOptions options)
         {
