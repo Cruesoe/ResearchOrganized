@@ -130,7 +130,8 @@ namespace ResearchOrganized
             {
                 texts.progress = progress;
                 texts.cost = cost;
-                texts.costText = progress > 0f && !project.IsFinished ? $"{FormatPoints(progress)}/{FormatPoints(cost)}" : FormatPoints(cost);
+                // Progress shows as the card's fill, so the column holds the cost alone.
+                texts.costText = FormatPoints(cost);
                 texts.timeStamp = -1;
             }
             int stamp = GameComponent_ResearchSpeed.SampleStamp;
@@ -155,7 +156,15 @@ namespace ResearchOrganized
             return texts;
         }
 
-        private static string FormatPoints(float points) => points % 1f == 0f || points >= 100f ? points.ToString("N0") : points.ToString("0.#");
+        public static string FormatPoints(float points) => points % 1f == 0f || points >= 100f ? points.ToString("N0") : points.ToString("0.#");
+
+        /// <summary>The longest time texts a card can show, for sizing its cost column.</summary>
+        public static IEnumerable<string> WidestTimeTexts()
+        {
+            yield return FormatDuration(23f / 24f);
+            yield return FormatDuration(GenDate.DaysPerYear - 1f);
+            yield return FormatDuration(100000f);
+        }
 
         /// <summary>"~5 hours", "~12 days" or "~1.5 years".</summary>
         private static string FormatDuration(float days)

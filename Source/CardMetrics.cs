@@ -40,12 +40,13 @@ namespace ResearchOrganized
 
         public static float PipsWidth(int count) => count <= 0 ? 0f : count * PipSize + (count - 1) * PipGap;
 
-        /// <summary>Title width a card aims for; longer titles wrap onto a second line, and it widens only until every title fits in two.</summary>
-        public const float TitleWidth = 140f;
+        /// <summary>Width a card's title, level pips and techprint and study counts share; titles wrap onto a second line in what's left,
+        /// and it widens only until every title fits in two.</summary>
+        public const float TextAreaWidth = 140f;
         public const int MaxTitleLines = 2;
-        private const float TitleWidthStep = 10f;
+        private const float TextAreaStep = 10f;
 
-        /// <summary>Measures every title, with its techprint and study counts and room for five pips, and sets the width.</summary>
+        /// <summary>Measures every title beside its own pips and counts, and the widest cost and time, and sets the width.</summary>
         public static void Measure()
         {
             GameFont font = Text.Font;
@@ -58,26 +59,23 @@ namespace ResearchOrganized
                 // Wrapped heights can only be measured on the main thread; a background pass estimates two even lines.
                 bool canMeasureWrap = UnityData.IsInMainThread;
                 float twoLines = MaxTitleLines * Text.LineHeightOf(GameFont.Small) + 1f;
-                float titleWidth = TitleWidth;
+                float textArea = TextAreaWidth;
+                float costWidth = 0f;
                 foreach (ResearchProjectDef project in projects)
                 {
+                    costWidth = Mathf.Max(costWidth, TextWidth(ResearchOrganizedMain.FormatPoints(project.CostApparent)));
                     string label = project.LabelCap;
-                    if (TextWidth(label) <= titleWidth) continue;
+                    float title = TextWidth(label);
+                    float extras = ExtrasWidth(project);
+                    if (title <= textArea - extras) continue;
                     if (canMeasureWrap)
-                        while (titleWidth < TextWidth(label) && Text.CalcHeight(label, titleWidth) > twoLines) titleWidth += TitleWidthStep;
+                        while (textArea - extras < title && Text.CalcHeight(label, Mathf.Max(1f, textArea - extras)) > twoLines) textArea += TextAreaStep;
                     else
-                        titleWidth = Mathf.Max(titleWidth, Mathf.Ceil(TextWidth(label) / MaxTitleLines) + TitleWidthStep);
+                        textArea = Mathf.Max(textArea, Mathf.Ceil(title / MaxTitleLines) + TextAreaStep + extras);
                 }
-
-                float widest = 0f;
-                foreach (ResearchProjectDef project in projects)
-                {
-                    float width = Mathf.Min(TextWidth(project.LabelCap), titleWidth) + RequirementsWidth(project);
-                    if (width > widest) widest = width;
-                }
-                float pips = ResearchLevels.ShowLevels ? ItemGap + PipsWidth(MaxPips) : 0f;
-                CostColumnWidth = Mathf.Max(TextWidth("88,888/88,888"), TextWidth("~88 hours")) + 2f;
-                Width = Mathf.Ceil(NameOffset + widest + pips + ItemGap + SeparatorWidth + CostPadding + CostColumnWidth + InnerMargin);
+                foreach (string time in ResearchOrganizedMain.WidestTimeTexts()) costWidth = Mathf.Max(costWidth, TextWidth(time));
+                CostColumnWidth = costWidth + 2f;
+                Width = Mathf.Ceil(NameOffset + textArea + ItemGap + SeparatorWidth + CostPadding + CostColumnWidth + InnerMargin);
             }
             catch (Exception ex)
             {
@@ -89,6 +87,14 @@ namespace ResearchOrganized
                 Text.Font = font;
                 Text.WordWrap = wrap;
             }
+        }
+
+        /// <summary>Width of the level pips and techprint and study counts shown after a title; 0 for projects with none.</summary>
+        private static float ExtrasWidth(ResearchProjectDef project)
+        {
+            float width = RequirementsWidth(project);
+            if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out _, out int levels)) width += ItemGap + PipsWidth(levels);
+            return width;
         }
 
         /// <summary>Width of the techprint and study counts shown after a title; 0 for projects with neither.</summary>
