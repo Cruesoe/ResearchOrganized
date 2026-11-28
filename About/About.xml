@@ -23,7 +23,7 @@ Research window
 - Hide Unavailable Projects shows only finished projects and those you can start now.
 - Hide Future Tech Levels hides unfinished projects above your colony's tech level.
 - The window remembers where you scrolled, and a gear in it opens the mod settings.
-- Cards show the project's icon, its title and its cost, with the time left to research it at your colony's research speed over the last ten days. Every card is the same size, wide enough for the longest title.
+- Cards show the project's icon, its title and its cost, with the time left to research it at your colony's research speed over the last ten days. Every card is the same size, and long titles wrap onto a second line.
 - Cards are tinted by tech level, with configurable colors that can also be turned off.
 
 Compatibility

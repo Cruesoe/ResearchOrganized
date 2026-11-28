@@ -83,7 +83,9 @@ namespace ResearchOrganized
 
                 GUI.color = textColor;
                 Text.Anchor = TextAnchor.MiddleLeft;
+                Text.WordWrap = true;
                 Widgets.Label(new Rect(nameX, rect.y, Mathf.Max(0f, right - nameX), rect.height), project.IsHidden ? HiddenLabel : texts.label);
+                Text.WordWrap = false;
 
                 if (!project.IsHidden)
                 {

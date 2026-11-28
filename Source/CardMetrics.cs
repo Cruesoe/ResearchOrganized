@@ -40,17 +40,39 @@ namespace ResearchOrganized
 
         public static float PipsWidth(int count) => count <= 0 ? 0f : count * PipSize + (count - 1) * PipGap;
 
+        /// <summary>Title width a card aims for; longer titles wrap onto a second line, and it widens only until every title fits in two.</summary>
+        public const float TitleWidth = 140f;
+        public const int MaxTitleLines = 2;
+        private const float TitleWidthStep = 10f;
+
         /// <summary>Measures every title, with its techprint and study counts and room for five pips, and sets the width.</summary>
         public static void Measure()
         {
             GameFont font = Text.Font;
+            bool wrap = Text.WordWrap;
             try
             {
                 Text.Font = GameFont.Small;
-                float widest = 0f;
-                foreach (ResearchProjectDef project in DefDatabase<ResearchProjectDef>.AllDefsListForReading)
+                Text.WordWrap = true;
+                var projects = DefDatabase<ResearchProjectDef>.AllDefsListForReading;
+                // Wrapped heights can only be measured on the main thread; a background pass estimates two even lines.
+                bool canMeasureWrap = UnityData.IsInMainThread;
+                float twoLines = MaxTitleLines * Text.LineHeightOf(GameFont.Small) + 1f;
+                float titleWidth = TitleWidth;
+                foreach (ResearchProjectDef project in projects)
                 {
-                    float width = TextWidth(project.LabelCap) + RequirementsWidth(project);
+                    string label = project.LabelCap;
+                    if (TextWidth(label) <= titleWidth) continue;
+                    if (canMeasureWrap)
+                        while (titleWidth < TextWidth(label) && Text.CalcHeight(label, titleWidth) > twoLines) titleWidth += TitleWidthStep;
+                    else
+                        titleWidth = Mathf.Max(titleWidth, Mathf.Ceil(TextWidth(label) / MaxTitleLines) + TitleWidthStep);
+                }
+
+                float widest = 0f;
+                foreach (ResearchProjectDef project in projects)
+                {
+                    float width = Mathf.Min(TextWidth(project.LabelCap), titleWidth) + RequirementsWidth(project);
                     if (width > widest) widest = width;
                 }
                 float pips = ResearchLevels.ShowLevels ? ItemGap + PipsWidth(MaxPips) : 0f;
@@ -65,6 +87,7 @@ namespace ResearchOrganized
             finally
             {
                 Text.Font = font;
+                Text.WordWrap = wrap;
             }
         }
 

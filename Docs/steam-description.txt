@@ -9,7 +9,7 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 [*]Entity knowledge technologies are moved to the Anomaly tab.
 [*]No overlapping nodes and fewer crossing lines. Follow-ups sit to the right of what they need, and branches fill the space beside their prerequisites instead of trailing off the end of the tab.
 [*]A technology is raised to the era of its prerequisites, so a follow-up never sits in an earlier era than what it needs. Its research cost changes to match.
-[*]Every card shows the project's icon, its title and its cost, with the time left to research it at your colony's research speed over the last ten days. Cards are all the same size, wide enough for the longest title.
+[*]Every card shows the project's icon, its title and its cost, with the time left to research it at your colony's research speed over the last ten days. Cards are all the same size, and long titles wrap onto a second line.
 [*]Nodes are colored by era and shaded by status (unavailable, available, researched).
 [*]Tab tooltips show completed projects and research points, the research window remembers where you scrolled, and a gear button opens the settings.
 [*]Schematics can teach technologies from every era tab.
