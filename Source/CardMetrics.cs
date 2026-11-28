@@ -43,7 +43,7 @@ namespace ResearchOrganized
 
         /// <summary>Width a card's title and its techprint and study counts share; titles wrap onto a second line in what's left,
         /// and it widens only until every title fits in two.</summary>
-        public const float TextAreaWidth = 120f;
+        public const float TextAreaWidth = 100f;
         public const int MaxTitleLines = 2;
         private const float TextAreaStep = 10f;
 
