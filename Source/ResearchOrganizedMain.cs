@@ -47,7 +47,20 @@ namespace ResearchOrganized
                 harmony.Patch(listProjectsMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ColorTranspiler)));
                 harmony.Patch(listProjectsMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CrossEraLineTranspiler)));
                 harmony.Patch(listProjectsMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CardHoverTranspiler)));
+                harmony.Patch(listProjectsMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CardSizeTranspiler)));
             }
+
+            // Cards are one measured size, so the scroll area and lines follow it.
+            var viewSizeMethod = AccessTools.Method(typeof(MainTabWindow_Research), "ViewSize");
+            if (viewSizeMethod != null)
+            {
+                harmony.Patch(viewSizeMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CardSizeTranspiler)),
+                    postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ViewSizePostfix)));
+            }
+
+            // The card's tooltip gains its level and Anomaly knowledge category.
+            harmony.Patch(AccessTools.Method(typeof(ResearchProjectDef), nameof(ResearchProjectDef.GetTip)),
+                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(AppendCardTip)));
 
             // Reruns the pass as each game starts, after every mod's static constructor, to catch
             // research defs created there (Node Research's emergence nodes) after this one ran.
@@ -156,6 +169,9 @@ namespace ResearchOrganized
                 _ = NodeResearchCompat.Active;
                 CaptureLayoutTreeHeight();
                 ResetCaches();
+                CardMetrics.Measure();
+                Layout.CrossingCounter.CardWidth = CardMetrics.Width;
+                Layout.CrossingCounter.CardCenterY = CardMetrics.CenterY;
                 var tabInfoVisibility = SnapshotTabInfoVisibility();
                 RestoreHiddenTabs();
                 LoadConfigs();
@@ -217,6 +233,7 @@ namespace ResearchOrganized
             reqHiTechCache.Clear();
             VirtualPrereqsCache.Clear();
             InvalidateTabStats();
+            ClearCardCaches();
             ResearchOrganizedLayout.ClearCaches();
         }
 

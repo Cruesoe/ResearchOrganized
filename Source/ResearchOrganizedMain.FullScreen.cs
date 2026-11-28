@@ -16,7 +16,6 @@ namespace ResearchOrganized
 
         // Vanilla CoordToPixelsY: pixels per unit of researchViewY.
         private const float PixelsPerY = 100f;
-        private const float CardHeight = 50f;
         // Below the tab strip: 16 for the horizontal scrollbar and 20 of padding above and below the projects.
         private const float TreeViewPadding = 56f;
 
@@ -32,7 +31,7 @@ namespace ResearchOrganized
         private static float WantedLayoutTreeHeight => ResearchOrganizedMod.settings.fullScreenResearch ? measuredTreeHeight : 0f;
 
         private static int RowsFor(float treeHeight, float yStep) =>
-            treeHeight <= 0f ? 0 : Mathf.FloorToInt((treeHeight - CardHeight) / (yStep * PixelsPerY)) + 1;
+            treeHeight <= 0f ? 0 : Mathf.FloorToInt((treeHeight - CardMetrics.Height) / (yStep * PixelsPerY)) + 1;
 
         /// <summary>Projects per column that fit the full screen tree the layout is being built for; 0 outside full screen.</summary>
         public static int FullScreenRows(float yStep) => RowsFor(layoutTreeHeight, yStep);
@@ -40,7 +39,7 @@ namespace ResearchOrganized
         /// <summary>Called as a layout pass starts: it is built for the current full screen tree height.</summary>
         private static void CaptureLayoutTreeHeight() => layoutTreeHeight = WantedLayoutTreeHeight;
 
-        private static int EffectiveRows(float treeHeight) => Mathf.Max(GlobalMaxNodesPerColumn, RowsFor(treeHeight, GlobalYStep));
+        private static int EffectiveRows(float treeHeight) => Mathf.Max(GlobalMaxNodesPerColumn, RowsFor(treeHeight, GlobalYStep * CardMetrics.RowStepFactor));
 
         /// <summary>
         /// A white full-screen icon, tinted when drawn: four corner brackets pointing outwards to enter,

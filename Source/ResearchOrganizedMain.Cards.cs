@@ -104,6 +104,8 @@ namespace ResearchOrganized
 
         public static bool DrawCustomButtonText(ref Rect rect, string label, Color bgColor, Color textColor, Color borderColor, Color unfilledBgColor, bool cacheHeight, float borderSize, bool doMouseOverSound, bool active, ResearchProjectDef project)
         {
+            // Vanilla sizes the card from its label; every card is the same fixed height.
+            rect.height = CardMetrics.Height;
             if (!ResearchOrganizedMod.settings.disableCustomColors)
             {
                 ColorSet set = ResolveColorSet(project);
@@ -123,6 +125,7 @@ namespace ResearchOrganized
             {
                 result = Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseOverSound, active, project.ProgressPercent);
             }
+            DrawCardContents(rect, project, textColor, new Color(borderColor.r, borderColor.g, borderColor.b, borderColor.a * 0.6f));
             if (isFoundation)
             {
                 var notch = new Rect(rect.xMax - FoundationNotchSize, rect.yMin, FoundationNotchSize, FoundationNotchSize);

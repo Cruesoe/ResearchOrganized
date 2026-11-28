@@ -274,11 +274,9 @@ namespace ResearchOrganized
                 options.maxNodesPerColumn = perTab.maxNodesPerColumn;
             }
 
-            // Column steps are set for vanilla's card width; widen them by however much wider the tab's widest card is drawn.
-            float extraWidth = 0f;
-            foreach (var project in tabNodes)
-                extraWidth = Math.Max(extraWidth, ResearchIconsCompat.CardWidth(project) - ResearchIconsCompat.VanillaCardWidth);
-            options.xStep += extraWidth / PixelsPerX;
+            // Steps are set for vanilla's 140 x 50 card; columns widen by however much wider the cards are drawn, and rows follow their height.
+            options.xStep += Math.Max(0f, CardMetrics.Width - CardMetrics.VanillaWidth) / PixelsPerX;
+            options.yStep *= CardMetrics.RowStepFactor;
 
             // Full screen fits more projects into each column when its tree is taller.
             int fullScreenRows = ResearchOrganizedMain.FullScreenRows(options.yStep);
