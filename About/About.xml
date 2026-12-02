@@ -26,6 +26,7 @@ Research window
 - Trees taller than the window scroll up and down with Shift and the mouse wheel or the scrollbar, and dragging empty space moves the tree in any direction.
 - Cards show the project's icon, its title and its cost. Every card is the same size, and long titles wrap onto a second line.
 - Cards are tinted by tech level, with configurable colors that can also be turned off.
+- The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
 
 Compatibility
 - Node Research: foundation technologies get a gold corner mark, emergence nodes stay beside their branch without cluttering lines, and you can switch freely between its node view and these tabs.

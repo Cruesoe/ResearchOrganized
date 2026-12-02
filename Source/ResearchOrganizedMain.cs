@@ -90,6 +90,14 @@ namespace ResearchOrganized
                 harmony.Patch(doWindowContentsMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(UpdateTabLabelsWithCounts)));
             }
 
+            // The left panel lists only what the selected project unlocks itself: no prerequisites, no "Unlocked with" groups.
+            var prerequisitesMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawResearchPrerequisites");
+            if (prerequisitesMethod != null)
+                harmony.Patch(prerequisitesMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipPrerequisitesList)));
+            var unlockListMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawUnlockableHyperlinks");
+            if (unlockListMethod != null)
+                harmony.Patch(unlockListMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(OwnUnlocksTranspiler)));
+
             // Semi Random Research draws its own button in that corner from the same method; ours sits just left of it.
             var drawLeftRectMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawLeftRect");
             if (drawLeftRectMethod != null)

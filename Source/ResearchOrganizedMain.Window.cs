@@ -260,6 +260,7 @@ namespace ResearchOrganized
             // A full screen layout left over from before full screen was turned off is undone, and the window resized, on the first draw.
             fullScreenApplied = ResearchOrganizedMod.settings.fullScreenResearch || layoutTreeHeight > 0f;
             researchWindowOpenedAt = Time.realtimeSinceStartup;
+            ClearOwnUnlocks();
             ResetTreeDrag();
             tabRecordDefs.Clear();
             MarkTabStripDirty();

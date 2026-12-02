@@ -12,6 +12,7 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 [*]Every card shows the project's icon, its title and its cost. Cards are all the same size, and long titles wrap onto a second line.
 [*]Nodes are colored by era and shaded by status (unavailable, available, researched).
 [*]Tab tooltips show completed projects and research points, the research window remembers where you scrolled, and a gear button opens the settings.
+[*]The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
 [*]Trees taller than the window scroll up and down with Shift and the mouse wheel or the scrollbar, and dragging empty space moves the tree in any direction.
 [*]Schematics can teach technologies from every era tab.
 [/list]
