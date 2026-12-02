@@ -187,7 +187,7 @@ namespace ResearchOrganized
                 var def = tabNodes[i];
                 string hub = options.isFinale[i] && options.isAnchor[i] ? "finale" : options.isMajorAnchor[i] ? "major" : options.isAnchor[i] ? "minor" : options.isCapstone[i] ? "capstone" : "-";
                 var prereqs = new List<string>();
-                foreach (var pre in GetDirectPrereqs(def)) prereqs.Add(pre.defName + "(" + pre.techLevel + ")");
+                foreach (var pre in GetDirectPrereqs(def)) prereqs.Add(pre.defName + "(" + pre.techLevel + (HasDrawnConnector(def, pre) ? "" : ", hidden") + ")");
                 sb.AppendLine(string.Format("{0,3} {1,2} | {2} | {3} | {4} | {5} | {6} | {7}",
                     result.Layer[i], (int)System.Math.Round(result.Y[i] / options.yStep), def.defName, def.label, def.techLevel, hub, string.Join(", ", prereqs.ToArray()), (int)def.baseCost));
             }

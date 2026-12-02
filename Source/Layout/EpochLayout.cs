@@ -214,9 +214,7 @@ namespace ResearchOrganized.Layout
                             var parents = graph.ParentsOf(anchor);
                             for (int i = 0; i < parents.Count; i++) if (placed[parents[i]]) placedParents.Add(parents[i]);
                             if (!levelAnchors || placedParents.Count == 0) continue;
-                            int nearestColumn = 0;
-                            foreach (int parent in placedParents) nearestColumn = Math.Max(nearestColumn, column[parent]);
-                            levelRow[anchor] = NearestColumnAverageRow(placedParents, nearestColumn, column, row);
+                            levelRow[anchor] = LevelRow(graph, anchor, placedParents, column, row);
                         }
                         var placingOrder = new List<int>();
                         foreach (int anchor in batch) if (!levelRow.ContainsKey(anchor)) placingOrder.Add(anchor);
@@ -288,9 +286,9 @@ namespace ResearchOrganized.Layout
                         }
 
                         bool fits = !sharedColumn || CenteredRowsFree(batch, column, row, occupied, maxNodes);
-                        if (fits && (levelRow.Count == 0 || isFinale[batch[0]]) && levelledPlacement == null) break;
+                        if (fits && (levelRow.Count == 0 || isFinale[batch[0]] || !isMajorAnchor[batch[0]]) && levelledPlacement == null) break;
 
-                        // The levelled placement is kept over the stacked one only when it crosses fewer links among the projects placed so far.
+                        // A minor batch keeps its levelled placement; a major one keeps it over the stacked one only when it crosses fewer links among the projects placed so far.
                         if (fits && levelledPlacement == null)
                         {
                             levelledPlacement = SavePlacement(moved, column, row);
@@ -417,7 +415,7 @@ namespace ResearchOrganized.Layout
                     int maxParentColumn = 0;
                     for (int i = 0; i < placedParents.Count; i++) if (column[placedParents[i]] > maxParentColumn) maxParentColumn = column[placedParents[i]];
                     minColumn = Math.Max(baseColumn, maxParentColumn + 1);
-                    desiredRow = NearestColumnAverageRow(placedParents, maxParentColumn, column, row);
+                    desiredRow = LevelRow(graph, node, placedParents, column, row);
                 }
 
                 int chosenColumn = minColumn;
@@ -477,9 +475,7 @@ namespace ResearchOrganized.Layout
                 double avgRow = 0;
                 if (placedCount > 0)
                 {
-                    int maxColumn = 0;
-                    for (int i = 0; i < placedParents.Count; i++) if (column[placedParents[i]] > maxColumn) maxColumn = column[placedParents[i]];
-                    avgRow = NearestColumnAverageRow(placedParents, maxColumn, column, row);
+                    avgRow = LevelRow(graph, node, placedParents, column, row);
                 }
 
                 if (best < 0 || placedCount > bestPlacedCount
@@ -493,6 +489,17 @@ namespace ResearchOrganized.Layout
             }
 
             return best;
+        }
+
+        /// <summary>The row to sit level with: the average of the nearest-column prerequisites, counting only those with a drawn line when any are placed.</summary>
+        private static int LevelRow(LayoutGraph graph, int node, List<int> placedParents, int[] column, int[] row)
+        {
+            var drawn = new List<int>();
+            foreach (int parent in placedParents) if (graph.IsDrawn(parent, node)) drawn.Add(parent);
+            var levelWith = drawn.Count > 0 ? drawn : placedParents;
+            int nearestColumn = 0;
+            foreach (int parent in levelWith) nearestColumn = Math.Max(nearestColumn, column[parent]);
+            return NearestColumnAverageRow(levelWith, nearestColumn, column, row);
         }
 
         private static int NearestColumnAverageRow(List<int> placedParents, int nearestColumn, int[] column, int[] row)
