@@ -167,8 +167,13 @@ namespace ResearchOrganized.Layout
                         foreach (int node in dependentsByAnchor[anchor]) if (seenDependent.Add(node)) allDependents.Add(node);
                     }
 
-                    // A column shared with earlier cards is kept only if every anchor can sit centered on its followers there; otherwise the batch moves one column right.
+                    // A column shared with earlier cards is kept only if every anchor can sit centered on its followers there, levelled first and then stacked from the top; otherwise the batch moves one column right.
                     int dependentColumn;
+                    bool levelAnchors = true;
+                    int[] levelledPlacement = null;
+                    int levelledScore = 0, levelledDependentColumn = 0;
+                    var moved = new List<int>(batch);
+                    moved.AddRange(allDependents);
                     while (true)
                     {
                         while (batchColumn < currentColumn)
@@ -183,24 +188,65 @@ namespace ResearchOrganized.Layout
                         }
                         bool sharedColumn = batchColumn < currentColumn;
 
-                        int cursor = 0;
+                        // An anchor with a placed prerequisite starts level with it, the others stack from the top; each anchor's direct followers then get one block of free rows centered on it as near as possible.
+                        var levelRow = new Dictionary<int, int>();
                         foreach (int anchor in batch)
                         {
-                            int anchorRow = NearestFreeRow(occupied, batchColumn, cursor, maxNodes);
+                            var placedParents = new List<int>();
+                            var parents = graph.ParentsOf(anchor);
+                            for (int i = 0; i < parents.Count; i++) if (placed[parents[i]]) placedParents.Add(parents[i]);
+                            if (!levelAnchors || placedParents.Count == 0) continue;
+                            int nearestColumn = 0;
+                            foreach (int parent in placedParents) nearestColumn = Math.Max(nearestColumn, column[parent]);
+                            levelRow[anchor] = NearestColumnAverageRow(placedParents, nearestColumn, column, row);
+                        }
+                        var placingOrder = new List<int>();
+                        foreach (int anchor in batch) if (!levelRow.ContainsKey(anchor)) placingOrder.Add(anchor);
+                        var levelled = new List<int>();
+                        foreach (int anchor in batch) if (levelRow.ContainsKey(anchor)) levelled.Add(anchor);
+                        levelled.Sort(delegate (int a, int b) { return levelRow[a] != levelRow[b] ? levelRow[a].CompareTo(levelRow[b]) : batch.IndexOf(a).CompareTo(batch.IndexOf(b)); });
+                        placingOrder.AddRange(levelled);
+
+                        int cursor = 0;
+                        var blockOwner = new Dictionary<int, int>();
+                        var blockNext = new Dictionary<int, int>();
+                        var blockEnd = new Dictionary<int, int>();
+                        var blockRows = new HashSet<long>();
+                        foreach (int anchor in placingOrder)
+                        {
+                            int anchorRow = NearestFreeRow(occupied, batchColumn, levelRow.TryGetValue(anchor, out int level) ? level : cursor, maxNodes);
                             column[anchor] = batchColumn;
                             row[anchor] = anchorRow;
                             occupied.Add(Key(batchColumn, anchorRow));
                             placed[anchor] = true;
 
+                            var direct = new List<int>();
                             var children = graph.ChildrenOf(anchor);
-                            int directChildren = 0;
-                            for (int i = 0; i < children.Count; i++) if (claimedBy.TryGetValue(children[i], out int owner) && owner == anchor) directChildren++;
-                            cursor = anchorRow + Math.Max(directChildren, 1);
+                            for (int i = 0; i < children.Count; i++) if (claimedBy.TryGetValue(children[i], out int owner) && owner == anchor) direct.Add(children[i]);
+                            cursor = anchorRow + Math.Max(direct.Count, 1);
+
+                            // A follower that also needs a project still waiting lands further right, outside the block.
+                            direct.RemoveAll(delegate (int child)
+                            {
+                                var childParents = graph.ParentsOf(child);
+                                for (int i = 0; i < childParents.Count; i++) if (!placed[childParents[i]] && !batch.Contains(childParents[i])) return true;
+                                return false;
+                            });
+                            // Followers past a full column's worth go on to the next column as before.
+                            int blockSize = Math.Min(direct.Count, maxNodes);
+                            int blockStart = FindBlock(occupied, blockRows, batchColumn, blockSize, anchorRow, maxNodes);
+                            if (blockStart < 0) continue;
+                            foreach (int child in direct) blockOwner[child] = anchor;
+                            blockNext[anchor] = blockStart;
+                            blockEnd[anchor] = blockStart + blockSize;
+                            for (int r = blockStart; r < blockStart + blockSize; r++) blockRows.Add(Key(batchColumn + 1, r));
+                            cursor = Math.Max(cursor, blockStart + blockSize);
                         }
 
                         dependentColumn = batchColumn + 1;
                         if (allDependents.Count > 0)
-                            PlaceNodesDAG(allDependents, ref dependentColumn, placed, column, row, occupied, reserved, graph, maxNodes, tieRank);
+                            PlaceNodesDAG(allDependents, ref dependentColumn, placed, column, row, occupied, reserved, graph, maxNodes, tieRank,
+                                blockOwner, blockNext, blockEnd, blockRows, batchColumn + 1);
 
                         // Anchors are lifted out, centered, then set back down clear of each other below.
                         foreach (int anchor in batch) occupied.Remove(Key(column[anchor], row[anchor]));
@@ -223,20 +269,51 @@ namespace ResearchOrganized.Layout
                             }
                         }
 
-                        if (!sharedColumn || CenteredRowsFree(batch, column, row, occupied, maxNodes)) break;
+                        bool fits = !sharedColumn || CenteredRowsFree(batch, column, row, occupied, maxNodes);
+                        if (fits && levelRow.Count == 0 && levelledPlacement == null) break;
+
+                        // The levelled placement is kept over the stacked one only when it crosses fewer links among the projects placed so far.
+                        if (fits && levelledPlacement == null)
+                        {
+                            levelledPlacement = SavePlacement(moved, column, row);
+                            levelledScore = PlacedCrossings(graph, placed, column, row, options);
+                            levelledDependentColumn = dependentColumn;
+                            Unplace(batch, allDependents, placed, column, row, occupied);
+                            levelAnchors = false;
+                            continue;
+                        }
+                        if (fits)
+                        {
+                            int stackedScore = PlacedCrossings(graph, placed, column, row, options);
+                            Trace(options, "  levelled placement crosses {0} links, stacked {1}", levelledScore, stackedScore);
+                            if (levelledScore < stackedScore)
+                            {
+                                Unplace(batch, allDependents, placed, column, row, occupied);
+                                RestorePlacement(moved, levelledPlacement, batch, placed, column, row, occupied);
+                                dependentColumn = levelledDependentColumn;
+                            }
+                            break;
+                        }
+
                         if (options.trace != null)
                         {
                             var rows = new List<string>();
                             foreach (int a in batch) rows.Add(Name(options, a) + " row " + row[a]);
-                            Trace(options, "  column {0} skipped: centered row taken or shared ({1})", batchColumn, string.Join(", ", rows.ToArray()));
+                            Trace(options, "  column {0} {1}: centered row taken or shared ({2})", batchColumn, levelRow.Count > 0 ? "levelled placement skipped" : "skipped", string.Join(", ", rows.ToArray()));
                         }
-
-                        foreach (int anchor in batch) placed[anchor] = false;
-                        foreach (int node in allDependents)
+                        Unplace(batch, allDependents, placed, column, row, occupied);
+                        if (levelledPlacement != null)
                         {
-                            occupied.Remove(Key(column[node], row[node]));
-                            placed[node] = false;
+                            RestorePlacement(moved, levelledPlacement, batch, placed, column, row, occupied);
+                            dependentColumn = levelledDependentColumn;
+                            break;
                         }
+                        if (levelRow.Count > 0)
+                        {
+                            levelAnchors = false;
+                            continue;
+                        }
+                        levelAnchors = true;
                         batchColumn++;
                     }
 
@@ -292,7 +369,8 @@ namespace ResearchOrganized.Layout
 
         /// <summary>Places the one most tied to what is placed next, one column past its furthest placed prerequisite and level with it, sliding to the nearest free row once a column is full.</summary>
         private static void PlaceNodesDAG(List<int> nodesToPlace, ref int currentColumn, bool[] placed,
-            int[] column, int[] row, HashSet<long> occupied, HashSet<int> reserved, LayoutGraph graph, int maxNodes, int[] tieRank)
+            int[] column, int[] row, HashSet<long> occupied, HashSet<int> reserved, LayoutGraph graph, int maxNodes, int[] tieRank,
+            Dictionary<int, int> blockOwner = null, Dictionary<int, int> blockNext = null, Dictionary<int, int> blockEnd = null, HashSet<long> blockRows = null, int blockColumn = -1)
         {
             int baseColumn = currentColumn;
             var unplaced = new HashSet<int>(nodesToPlace);
@@ -325,6 +403,13 @@ namespace ResearchOrganized.Layout
                 }
 
                 int chosenColumn = minColumn;
+                bool inBlock = false;
+                if (blockOwner != null && minColumn == blockColumn && blockOwner.TryGetValue(node, out int anchor) && blockNext[anchor] < blockEnd[anchor])
+                {
+                    inBlock = true;
+                    desiredRow = blockNext[anchor];
+                    blockNext[anchor] = desiredRow + 1;
+                }
                 int chosenRow = desiredRow;
 
                 while (true)
@@ -333,13 +418,14 @@ namespace ResearchOrganized.Layout
                     foreach (long key in occupied) if (ColumnOf(key) == chosenColumn) countInColumn++;
                     if (countInColumn >= maxNodes || reserved.Contains(chosenColumn)) { chosenColumn++; chosenRow = desiredRow; continue; }
 
+                    // Rows kept for an anchor's followers are left to them.
                     bool found = false;
                     for (int offset = 0; offset < maxNodes; offset++)
                     {
                         int testRow = chosenRow + offset;
-                        if (testRow >= 0 && testRow < maxNodes && !occupied.Contains(Key(chosenColumn, testRow))) { chosenRow = testRow; found = true; break; }
+                        if (testRow >= 0 && testRow < maxNodes && IsFree(occupied, blockRows, inBlock, chosenColumn, testRow)) { chosenRow = testRow; found = true; break; }
                         testRow = chosenRow - offset;
-                        if (offset > 0 && testRow >= 0 && testRow < maxNodes && !occupied.Contains(Key(chosenColumn, testRow))) { chosenRow = testRow; found = true; break; }
+                        if (offset > 0 && testRow >= 0 && testRow < maxNodes && IsFree(occupied, blockRows, inBlock, chosenColumn, testRow)) { chosenRow = testRow; found = true; break; }
                     }
                     if (found) break;
                     chosenColumn++;
@@ -504,6 +590,83 @@ namespace ResearchOrganized.Layout
         private static string Name(LayoutOptions options, int node)
         {
             return options.nodeNames != null && node < options.nodeNames.Length ? options.nodeNames[node] : "#" + node;
+        }
+
+        /// <summary>Column and row of each of <paramref name="nodes"/>, interleaved.</summary>
+        private static int[] SavePlacement(List<int> nodes, int[] column, int[] row)
+        {
+            var saved = new int[nodes.Count * 2];
+            for (int i = 0; i < nodes.Count; i++) { saved[2 * i] = column[nodes[i]]; saved[2 * i + 1] = row[nodes[i]]; }
+            return saved;
+        }
+
+        /// <summary>Anchors stay out of <paramref name="occupied"/>, as they are after centering.</summary>
+        private static void RestorePlacement(List<int> nodes, int[] saved, List<int> batch, bool[] placed, int[] column, int[] row, HashSet<long> occupied)
+        {
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                int node = nodes[i];
+                column[node] = saved[2 * i];
+                row[node] = saved[2 * i + 1];
+                placed[node] = true;
+                if (!batch.Contains(node)) occupied.Add(Key(column[node], row[node]));
+            }
+        }
+
+        private static void Unplace(List<int> batch, List<int> dependents, bool[] placed, int[] column, int[] row, HashSet<long> occupied)
+        {
+            foreach (int anchor in batch) placed[anchor] = false;
+            foreach (int node in dependents)
+            {
+                occupied.Remove(Key(column[node], row[node]));
+                placed[node] = false;
+            }
+        }
+
+        private static int PlacedCrossings(LayoutGraph graph, bool[] placed, int[] column, int[] row, LayoutOptions options)
+        {
+            var index = new int[graph.NodeCount];
+            var nodes = new List<int>();
+            for (int node = 0; node < graph.NodeCount; node++) { index[node] = placed[node] ? nodes.Count : -1; if (placed[node]) nodes.Add(node); }
+
+            var sub = new LayoutGraph(nodes.Count);
+            var subColumn = new int[nodes.Count];
+            var subRow = new int[nodes.Count];
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                subColumn[i] = column[nodes[i]];
+                subRow[i] = row[nodes[i]];
+                var children = graph.ChildrenOf(nodes[i]);
+                for (int c = 0; c < children.Count; c++)
+                    if (index[children[c]] >= 0) sub.AddEdge(i, index[children[c]], graph.IsDrawn(nodes[i], children[c]));
+            }
+            return CrossingCounter.Count(sub.DrawnOnly(), subColumn, subRow, options.xStep, options.yStep);
+        }
+
+        private static bool IsFree(HashSet<long> occupied, HashSet<long> blockRows, bool inBlock, int col, int testRow)
+        {
+            long key = Key(col, testRow);
+            return !occupied.Contains(key) && (inBlock || blockRows == null || !blockRows.Contains(key));
+        }
+
+        /// <summary>First row of the free run of <paramref name="count"/> rows in the column after <paramref name="anchorColumn"/> whose middle is nearest <paramref name="anchorRow"/>, preferring one whose middle is free beside the anchor; -1 if there is none.</summary>
+        private static int FindBlock(HashSet<long> occupied, HashSet<long> blockRows, int anchorColumn, int count, int anchorRow, int maxNodes)
+        {
+            if (count == 0) return -1;
+            int col = anchorColumn + 1;
+            int best = -1, bestCost = int.MaxValue;
+            for (int start = 0; start + count <= maxNodes; start++)
+            {
+                bool free = true;
+                for (int r = start; r < start + count && free; r++) free = IsFree(occupied, blockRows, false, col, r);
+                if (!free) continue;
+
+                int middle = (2 * start + count - 1) / 2;
+                int cost = Math.Abs(middle - anchorRow);
+                if (middle != anchorRow && occupied.Contains(Key(anchorColumn, middle))) cost += maxNodes;
+                if (cost < bestCost) { bestCost = cost; best = start; }
+            }
+            return best;
         }
 
         private static int CountInColumn(HashSet<long> occupied, int col)
