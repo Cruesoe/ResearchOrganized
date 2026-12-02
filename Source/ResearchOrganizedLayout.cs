@@ -132,10 +132,9 @@ namespace ResearchOrganized
                 options.isAnchor[i] = anchors.Contains(tabNodes[i]);
                 options.isMajorAnchor[i] = majorAnchors.Contains(tabNodes[i]);
                 anchorOrder.TryGetValue(tabNodes[i], out options.anchorOrder[i]);
-                if (ignoreEras) continue;
                 options.isFinale[i] = IsEraFinale(tabNodes[i]);
-                // A finale with no followers of its own simply goes last in its era.
-                options.isCapstone[i] = IsEraCapstone(tabNodes[i]) || (options.isFinale[i] && !options.isAnchor[i]);
+                // A finale with no followers of its own simply goes last in its era; emergence nodes mark an era's end, so with eras ignored they are placed like any other project.
+                options.isCapstone[i] = (!ignoreEras && IsEraCapstone(tabNodes[i])) || (options.isFinale[i] && !options.isAnchor[i]);
             }
             options.tieRank = BuildTieRank(tabNodes);
 

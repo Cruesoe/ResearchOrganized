@@ -100,6 +100,18 @@ namespace ResearchOrganized.Layout
                         ready.Add(fallback);
                     }
 
+                    // The anchor that can sit furthest left goes first, then hub order; a batch takes only anchors that can start in its first anchor's column.
+                    var earliest = new Dictionary<int, int>();
+                    foreach (int a in ready)
+                    {
+                        int first = anchorFloor;
+                        var parents = graph.ParentsOf(a);
+                        for (int i = 0; i < parents.Count; i++) if (placed[parents[i]]) first = Math.Max(first, column[parents[i]] + 1);
+                        earliest[a] = first;
+                    }
+                    var hubOrder = new List<int>(ready);
+                    ready.Sort(delegate (int a, int b) { return earliest[a] != earliest[b] ? earliest[a].CompareTo(earliest[b]) : hubOrder.IndexOf(a).CompareTo(hubOrder.IndexOf(b)); });
+
                     // A node belongs to its deepest-ordered epoch-anchor ancestor, so a project needing Electricity and Machining reads as Machining's.
                     var claimedBy = new Dictionary<int, int>();
                     foreach (int node in members)
@@ -124,7 +136,7 @@ namespace ResearchOrganized.Layout
 
                         int required = Math.Max(directChildren, 1);
                         // A major anchor is never batched with another anchor.
-                        if (batch.Count > 0 && (isMajorAnchor[anchor] || isMajorAnchor[batch[0]])) continue;
+                        if (batch.Count > 0 && (isMajorAnchor[anchor] || isMajorAnchor[batch[0]] || earliest[anchor] > earliest[batch[0]])) continue;
                         if (batch.Count == 0 || batchCapacity + required <= maxNodes)
                         {
                             batch.Add(anchor);
@@ -299,7 +311,7 @@ namespace ResearchOrganized.Layout
                         {
                             var rows = new List<string>();
                             foreach (int a in batch) rows.Add(Name(options, a) + " row " + row[a]);
-                            Trace(options, "  column {0} {1}: centered row taken or shared ({2})", batchColumn, levelRow.Count > 0 ? "levelled placement skipped" : "skipped", string.Join(", ", rows.ToArray()));
+                            Trace(options, "  column {0} {1}: centered row taken or shared ({2})", batchColumn, levelRow.Count > 0 ? "levelled placement skipped" : levelledPlacement != null ? "stacked placement skipped, levelled kept" : "skipped", string.Join(", ", rows.ToArray()));
                         }
                         Unplace(batch, allDependents, placed, column, row, occupied);
                         if (levelledPlacement != null)
