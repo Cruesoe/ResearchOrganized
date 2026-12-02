@@ -276,7 +276,7 @@ namespace ResearchOrganized
 
             var stats = GetTabStats(tabDef);
             // Research: Levels hides research points
-            string counts = ResearchLevels.Available
+            string counts = ResearchLevels.HidesCosts
                 ? "ResearchOrganized_TabCountsProjects".Translate(stats.completedProjects, stats.totalProjects)
                 : "ResearchOrganized_TabCounts".Translate(stats.completedProjects, stats.totalProjects, stats.completedPoints.ToString("F0"), stats.totalPoints.ToString("F0"));
             __result = __result.NullOrEmpty() ? counts : __result + "\n\n" + counts;

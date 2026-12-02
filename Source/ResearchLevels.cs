@@ -31,6 +31,11 @@ namespace ResearchOrganized
 
         public static bool HasLevel(ResearchProjectDef project) => project != null && Available && tryGetLevel(project, out _);
 
+        /// <summary>Research: Levels shows costs as numbers in dev mode, for testing.</summary>
+        public static bool HidesCosts => Available && !Prefs.DevMode;
+
+        public static bool HidesCost(ResearchProjectDef project) => !Prefs.DevMode && HasLevel(project);
+
         public static float Width => Available ? widthFor(SymbolSize) : 0f;
 
         /// <summary>False, drawing nothing, for a project without a level.</summary>

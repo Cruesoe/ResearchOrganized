@@ -31,6 +31,7 @@ namespace ResearchOrganized
         {
             public float progress = -1f;
             public float cost = -1f;
+            public bool hidesCost;
             public string percent;
             public float percentWidth;
             public string tip;
@@ -41,13 +42,15 @@ namespace ResearchOrganized
             if (!progressTexts.TryGetValue(project, out var text)) progressTexts[project] = text = new ProgressText();
             float progress = project.ProgressApparent;
             float cost = project.CostApparent;
-            if (text.progress != progress || text.cost != cost)
+            bool hidesCost = ResearchLevels.HidesCost(project);
+            if (text.progress != progress || text.cost != cost || text.hidesCost != hidesCost)
             {
                 text.progress = progress;
                 text.cost = cost;
+                text.hidesCost = hidesCost;
                 text.percent = Mathf.FloorToInt(project.ProgressPercent * 100f) + "%";
                 text.percentWidth = Text.CalcSize(text.percent).x;
-                text.tip = project.LabelCap + "\n" + (ResearchLevels.HasLevel(project) ? text.percent : project.ProgressApparentString + " / " + cost.ToString("F0"));
+                text.tip = project.LabelCap + "\n" + (hidesCost ? text.percent : project.ProgressApparentString + " / " + cost.ToString("F0"));
             }
             return text;
         }
