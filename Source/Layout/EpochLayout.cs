@@ -204,6 +204,12 @@ namespace ResearchOrganized.Layout
                         var levelRow = new Dictionary<int, int>();
                         foreach (int anchor in batch)
                         {
+                            // An era finale sits on the vertical middle of everything placed before it.
+                            if (isFinale[anchor] && levelAnchors)
+                            {
+                                levelRow[anchor] = PlacedMiddleRow(placed, row);
+                                continue;
+                            }
                             var placedParents = new List<int>();
                             var parents = graph.ParentsOf(anchor);
                             for (int i = 0; i < parents.Count; i++) if (placed[parents[i]]) placedParents.Add(parents[i]);
@@ -282,7 +288,7 @@ namespace ResearchOrganized.Layout
                         }
 
                         bool fits = !sharedColumn || CenteredRowsFree(batch, column, row, occupied, maxNodes);
-                        if (fits && levelRow.Count == 0 && levelledPlacement == null) break;
+                        if (fits && (levelRow.Count == 0 || isFinale[batch[0]]) && levelledPlacement == null) break;
 
                         // The levelled placement is kept over the stacked one only when it crosses fewer links among the projects placed so far.
                         if (fits && levelledPlacement == null)
@@ -602,6 +608,18 @@ namespace ResearchOrganized.Layout
         private static string Name(LayoutOptions options, int node)
         {
             return options.nodeNames != null && node < options.nodeNames.Length ? options.nodeNames[node] : "#" + node;
+        }
+
+        private static int PlacedMiddleRow(bool[] placed, int[] row)
+        {
+            int minRow = int.MaxValue, maxRow = int.MinValue;
+            for (int node = 0; node < placed.Length; node++)
+            {
+                if (!placed[node]) continue;
+                minRow = Math.Min(minRow, row[node]);
+                maxRow = Math.Max(maxRow, row[node]);
+            }
+            return minRow == int.MaxValue ? 0 : (minRow + maxRow) / 2;
         }
 
         /// <summary>Column and row of each of <paramref name="nodes"/>, interleaved.</summary>
