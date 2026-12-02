@@ -119,7 +119,7 @@ namespace ResearchOrganized
                     harmony.Patch(drawProjectInfoMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ActiveProjectBoxTranspiler)));
                 var drawProjectProgressMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawProjectProgress");
                 if (drawProjectProgressMethod != null)
-                    harmony.Patch(drawProjectProgressMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ActiveProjectBarTranspiler)));
+                    harmony.Patch(drawProjectProgressMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ActiveProjectProgressPrefix)));
                 var marginGetter = AccessTools.PropertyGetter(typeof(Window), "Margin");
                 if (marginGetter != null)
                     harmony.Patch(marginGetter, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(CoreWindowMarginPostfix)));
