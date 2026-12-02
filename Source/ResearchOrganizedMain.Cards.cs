@@ -152,7 +152,7 @@ namespace ResearchOrganized
             ResearchProjectDef project, ResearchProjectDef prerequisite)
         {
             if (curTab == null) return curTab;
-            if (curTab == activeCombinedTab && !ResearchOrganizedMod.settings.crossEraLines
+            if (curTab == activeCombinedTab && !ResearchOrganizedMod.settings.crossEraLines && !ResearchOrganizedMod.settings.ignoreEras
                 && ResearchOrganizedLayout.EraBucket(project) != ResearchOrganizedLayout.EraBucket(prerequisite)) return null;
             if (ResearchOrganizedMod.settings.suppressEmergenceLines
                 && (ResearchOrganizedLayout.IsEraCapstone(project) || ResearchOrganizedLayout.IsEraCapstone(prerequisite)))

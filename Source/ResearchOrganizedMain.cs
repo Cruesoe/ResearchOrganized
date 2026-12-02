@@ -176,6 +176,7 @@ namespace ResearchOrganized
                 activeCombinedTab = combinedTab;
                 Dictionary<ResearchProjectDef, int> anchorOrder;
                 var anchors = FindAnchors(combinedTab, out anchorOrder, out var majorAnchors);
+                bool ignoreEras = ResearchOrganizedMod.settings.ignoreEras;
 
                 foreach (var tab in activeTabs)
                 {
@@ -187,7 +188,7 @@ namespace ResearchOrganized
                     try
                     {
                         ResearchOrganizedLayout.ApplyLayout(projects, tab.defName, anchors, anchorOrder, majorAnchors,
-                            eraBuckets: tab == combinedTab);
+                            eraBuckets: tab == combinedTab && !ignoreEras, ignoreEras: tab == combinedTab && ignoreEras);
                     }
                     catch (Exception ex)
                     {

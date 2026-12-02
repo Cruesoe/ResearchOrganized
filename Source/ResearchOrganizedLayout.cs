@@ -109,9 +109,10 @@ namespace ResearchOrganized
 
         /// <summary>Only prerequisites between two projects on this tab become edges, and anchors are found per tab, so nothing on another tab shifts placement here.</summary>
         /// <param name="eraBuckets">Lays each tech level out as its own block, for the single tab "Combine All Tabs" produces.</param>
+        /// <param name="ignoreEras">Places every project by its prerequisites alone, as if all shared one tech level.</param>
         public static void ApplyLayout(List<ResearchProjectDef> tabNodes, string tabName,
             HashSet<ResearchProjectDef> anchors, Dictionary<ResearchProjectDef, int> anchorOrder,
-            HashSet<ResearchProjectDef> majorAnchors, bool eraBuckets = false)
+            HashSet<ResearchProjectDef> majorAnchors, bool eraBuckets = false, bool ignoreEras = false)
         {
             if (tabNodes == null || tabNodes.Count == 0) return;
 
@@ -127,10 +128,11 @@ namespace ResearchOrganized
 
             for (int i = 0; i < tabNodes.Count; i++)
             {
-                options.epoch[i] = (int)tabNodes[i].techLevel;
+                options.epoch[i] = ignoreEras ? 0 : (int)tabNodes[i].techLevel;
                 options.isAnchor[i] = anchors.Contains(tabNodes[i]);
                 options.isMajorAnchor[i] = majorAnchors.Contains(tabNodes[i]);
                 anchorOrder.TryGetValue(tabNodes[i], out options.anchorOrder[i]);
+                if (ignoreEras) continue;
                 options.isFinale[i] = IsEraFinale(tabNodes[i]);
                 // A finale with no followers of its own simply goes last in its era.
                 options.isCapstone[i] = IsEraCapstone(tabNodes[i]) || (options.isFinale[i] && !options.isAnchor[i]);

@@ -24,6 +24,7 @@ namespace ResearchOrganized
         /// <summary>Values the layout was actually built with, so we know when to redo it.</summary>
         private bool appliedCombineAllTabs;
         private bool appliedCombineIndustrial;
+        private bool appliedIgnoreEras;
         private bool appliedSeparateEras;
         private int appliedMinorAnchorThreshold;
         private int appliedMajorAnchorThreshold;
@@ -41,6 +42,7 @@ namespace ResearchOrganized
             settings = GetSettings<ResearchOrganizedSettings>();
             appliedCombineAllTabs = settings.combineAllTabs;
             appliedCombineIndustrial = settings.combineIndustrial;
+            appliedIgnoreEras = settings.ignoreEras;
             appliedSeparateEras = settings.separateEras;
             appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
@@ -56,6 +58,7 @@ namespace ResearchOrganized
         {
             bool structureChanged = settings.combineAllTabs != appliedCombineAllTabs
                                  || settings.combineIndustrial != appliedCombineIndustrial
+                                 || settings.ignoreEras != appliedIgnoreEras
                                  || settings.separateEras != appliedSeparateEras
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
@@ -71,6 +74,7 @@ namespace ResearchOrganized
             {
                 appliedCombineAllTabs = settings.combineAllTabs;
                 appliedCombineIndustrial = settings.combineIndustrial;
+                appliedIgnoreEras = settings.ignoreEras;
                 appliedSeparateEras = settings.separateEras;
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
@@ -150,10 +154,15 @@ namespace ResearchOrganized
             }
 
             Checkbox(listing, "ResearchOrganized_CombineAllTabs", "ResearchOrganized_CombineAllTabsTip", ref settings.combineAllTabs);
+            Checkbox(listing, "ResearchOrganized_IgnoreEras", "ResearchOrganized_IgnoreErasTip", ref settings.ignoreEras, SubOptionIndent,
+                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+
+            bool eraBlocks = combineAll && !settings.ignoreEras;
+            string eraBlocksTipKey = combineAll ? "ResearchOrganized_RequiresEraBlocks" : "ResearchOrganized_RequiresCombineAllTabs";
             Checkbox(listing, "ResearchOrganized_SeparateEras", "ResearchOrganized_SeparateErasTip", ref settings.separateEras, SubOptionIndent,
-                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+                !eraBlocks, eraBlocksTipKey);
             Checkbox(listing, "ResearchOrganized_CrossEraLines", "ResearchOrganized_CrossEraLinesTip", ref settings.crossEraLines, SubOptionIndent,
-                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+                !eraBlocks, eraBlocksTipKey);
         }
 
         private void DrawColorsSection(Listing_Standard listing)

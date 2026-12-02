@@ -29,6 +29,9 @@
   <ResearchOrganized_CombineIndustrial>Combine Industrial</ResearchOrganized_CombineIndustrial>
   <ResearchOrganized_CombineIndustrialTip>Merges High and Late Industrial technologies back into the main Industrial tab.</ResearchOrganized_CombineIndustrialTip>
   <ResearchOrganized_CombineIndustrialIncludedTip>Included in Combine All Tabs. Turn that off to choose this separately.</ResearchOrganized_CombineIndustrialIncludedTip>
+  <ResearchOrganized_IgnoreEras>Ignore Eras</ResearchOrganized_IgnoreEras>
+  <ResearchOrganized_IgnoreErasTip>Lays the combined tab out as one tree, placing each project by its prerequisites alone instead of in one block per tech level. For games that don't progress through the eras.</ResearchOrganized_IgnoreErasTip>
+  <ResearchOrganized_RequiresEraBlocks>Not used while Ignore Eras is on.</ResearchOrganized_RequiresEraBlocks>
   <ResearchOrganized_SeparateEras>Space Between Eras</ResearchOrganized_SeparateEras>
   <ResearchOrganized_SeparateErasTip>Leaves a narrow gap between one tech level's block and the next on the combined tab. Off, the blocks sit side by side, as in the vanilla tree.</ResearchOrganized_SeparateErasTip>
   <ResearchOrganized_CrossEraLines>Lines Between Eras</ResearchOrganized_CrossEraLines>

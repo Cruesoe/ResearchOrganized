@@ -29,6 +29,7 @@ namespace ResearchOrganized
         /// <summary>One tab, or one era block of the combined tab.</summary>
         private static List<List<ResearchProjectDef>> GroupProjectsForLayout(ResearchTabDef combinedTab)
         {
+            if (ResearchOrganizedMod.settings.ignoreEras) combinedTab = null;
             var byTab = new Dictionary<ResearchTabDef, Dictionary<int, List<ResearchProjectDef>>>();
             foreach (var project in DefDatabase<ResearchProjectDef>.AllDefsListForReading)
             {
