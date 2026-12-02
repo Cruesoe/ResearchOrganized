@@ -14,6 +14,7 @@ namespace ResearchOrganized
         {
             public Texture2D texture;
             public Def def;
+            public float scale = 1f;
         }
 
         private static readonly Dictionary<ResearchProjectDef, Entry> cache = new Dictionary<ResearchProjectDef, Entry>();
@@ -28,7 +29,7 @@ namespace ResearchOrganized
             try
             {
                 if (entry.texture != null) GUI.DrawTexture(rect, entry.texture, ScaleMode.ScaleToFit);
-                else if (entry.def != null) Widgets.DefIcon(rect, entry.def);
+                else if (entry.def != null) Widgets.DefIcon(rect, entry.def, scale: entry.scale);
             }
             catch (Exception)
             {
@@ -49,7 +50,7 @@ namespace ResearchOrganized
                     foreach (Def unlocked in project.UnlockedDefs)
                     {
                         if (unlocked == null) continue;
-                        if (VanillaDraws(unlocked)) { entry.def = unlocked; break; }
+                        if (VanillaDraws(unlocked)) { entry.def = unlocked; entry.scale = FitScale(unlocked); break; }
                         Texture2D icon = Fallback(unlocked);
                         if (icon != null) { entry.texture = icon; break; }
                     }
@@ -74,6 +75,16 @@ namespace ResearchOrganized
                 return null;
             }
             return null;
+        }
+
+        /// <summary>Shrinks a thing whose icon vanilla draws larger than its box (a big uiIconScale or drawSize) back to the box.</summary>
+        private static float FitScale(Def def)
+        {
+            ThingDef thing = def as ThingDef ?? (def as PawnKindDef)?.race ?? (def as RecipeDef)?.UIIconThing;
+            if (thing != null && thing.IsFrame && thing.entityDefToBuild is ThingDef built) thing = built;
+            if (thing == null) return 1f;
+            float drawScale = GenUI.IconDrawScale(thing);
+            return drawScale > 1f ? 1f / drawScale : 1f;
         }
 
         // The defs Widgets.DefIcon gives an icon.
