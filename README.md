@@ -24,6 +24,6 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - With VFE Tribals, its Basics tab takes the Primitive projects.
 - With Save Our Ship 2, its Ship and Archotech tabs keep their own projects.
 - Semi Random Research's button and the settings gear sit side by side.
-- With Research: Costs, each project's cost level shows as pips under its cost.
+- With Research: Levels, each project's level symbols show in place of its cost.
 - An Anomaly knowledge project's category shows as a badge on its icon.
 - With UI Rethemed - Core, the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box.

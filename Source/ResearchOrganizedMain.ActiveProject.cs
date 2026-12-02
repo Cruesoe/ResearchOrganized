@@ -47,7 +47,7 @@ namespace ResearchOrganized
                 text.cost = cost;
                 text.percent = Mathf.FloorToInt(project.ProgressPercent * 100f) + "%";
                 text.percentWidth = Text.CalcSize(text.percent).x;
-                text.tip = project.LabelCap + "\n" + project.ProgressApparentString + " / " + cost.ToString("F0");
+                text.tip = project.LabelCap + "\n" + (ResearchLevels.HasLevel(project) ? text.percent : project.ProgressApparentString + " / " + cost.ToString("F0"));
             }
             return text;
         }

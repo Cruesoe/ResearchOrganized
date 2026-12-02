@@ -29,7 +29,6 @@ namespace ResearchOrganized
         private int appliedMinorAnchorThreshold;
         private int appliedMajorAnchorThreshold;
         private bool appliedWriteLayoutLog;
-        private bool appliedShowLevels;
 
         private string minorThresholdBuffer;
         private string majorThresholdBuffer;
@@ -47,7 +46,6 @@ namespace ResearchOrganized
             appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
             appliedWriteLayoutLog = settings.writeLayoutLog;
-            appliedShowLevels = settings.showResearchLevels;
             minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
             majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
         }
@@ -62,9 +60,7 @@ namespace ResearchOrganized
                                  || settings.separateEras != appliedSeparateEras
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
-                                 || (settings.writeLayoutLog && !appliedWriteLayoutLog)
-                                 // The card width makes room for the pips only while they're shown.
-                                 || settings.showResearchLevels != appliedShowLevels;
+                                 || (settings.writeLayoutLog && !appliedWriteLayoutLog);
 
             base.WriteSettings();
             ResearchOrganizedMain.RefreshColors();
@@ -78,7 +74,6 @@ namespace ResearchOrganized
                 appliedSeparateEras = settings.separateEras;
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
-                appliedShowLevels = settings.showResearchLevels;
                 ResearchOrganizedMain.OrganizeTabsAndLayout();
             }
             appliedWriteLayoutLog = settings.writeLayoutLog;
@@ -132,8 +127,6 @@ namespace ResearchOrganized
             Checkbox(listing, "ResearchOrganized_HideFutureTechLevels", "ResearchOrganized_HideFutureTechLevelsTip", ref settings.hideFutureTechLevels);
             Checkbox(listing, "ResearchOrganized_ShowTabCounts", "ResearchOrganized_ShowTabCountsTip", ref settings.showTabProjectCounts);
             Checkbox(listing, "ResearchOrganized_SuppressEmergenceLines", "ResearchOrganized_SuppressEmergenceLinesTip", ref settings.suppressEmergenceLines);
-            Checkbox(listing, "ResearchOrganized_ShowLevels", "ResearchOrganized_ShowLevelsTip", ref settings.showResearchLevels,
-                disabled: !ResearchLevels.Available, disabledTipKey: "ResearchOrganized_RequiresResearchCosts");
         }
 
         private void DrawTabsSection(Listing_Standard listing)

@@ -22,15 +22,13 @@ namespace ResearchOrganized
 
         private static readonly CachedTexture TechprintTex = new CachedTexture("UI/Icons/Research/Techprint");
         private static readonly CachedTexture StudyTex = new CachedTexture("UI/Icons/Study");
-        private static readonly Texture2D PipFilledTex = BuildPipTexture(32, true);
-        private static readonly Texture2D PipEmptyTex = BuildPipTexture(32, false);
         private static readonly Color BadgeBackground = new Color(0.08f, 0.08f, 0.09f, 0.85f);
         private const float BadgeSize = 16f;
 
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
         private static readonly Dictionary<ResearchProjectDef, CardText> cardTexts = new Dictionary<ResearchProjectDef, CardText>();
 
-        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column with level pips; vanilla's label, cost row and knowledge strip are skipped.</summary>
+        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column, or Research: Levels' symbols in its place; vanilla's label, cost row and knowledge strip are skipped.</summary>
         private static void DrawCardContents(Rect rect, ResearchProjectDef project, Color textColor, Color lineColor)
         {
             bool repaint = Event.current.type == EventType.Repaint;
@@ -79,19 +77,8 @@ namespace ResearchOrganized
                 {
                     Text.Anchor = TextAnchor.MiddleCenter;
                     GUI.color = textColor;
-                    if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out int level, out int levels))
-                    {
-                        // The cost and a row of pips below it, centered as one block in the cost column.
-                        float lineHeight = Text.LineHeightOf(GameFont.Small);
-                        float top = costRect.y + (costRect.height - lineHeight - CardMetrics.PipRowGap - CardMetrics.PipSize) / 2f;
-                        Widgets.Label(new Rect(costRect.x, top, costRect.width, lineHeight), texts.costText);
-                        float width = CardMetrics.PipsWidth(levels);
-                        DrawPips(new Rect(costRect.center.x - width / 2f, top + lineHeight + CardMetrics.PipRowGap, width, CardMetrics.PipSize), level, levels, PipColor(project));
-                    }
-                    else
-                    {
+                    if (!ResearchLevels.Draw(costRect, project))
                         Widgets.Label(costRect, texts.costText);
-                    }
                 }
             }
             finally
@@ -158,48 +145,8 @@ namespace ResearchOrganized
             GUI.color = Color.white;
         }
 
-        private static void DrawPips(Rect rect, int level, int levels, Color color)
-        {
-            GUI.color = color;
-            float y = rect.y;
-            for (int i = 0; i < levels; i++)
-            {
-                var pip = new Rect(rect.x + i * (CardMetrics.PipSize + CardMetrics.PipGap), y, CardMetrics.PipSize, CardMetrics.PipSize);
-                GUI.DrawTexture(pip, i < level ? PipFilledTex : PipEmptyTex);
-            }
-            GUI.color = Color.white;
-        }
-
-        private static Color PipColor(ResearchProjectDef project)
-        {
-            Color era = ResearchOrganizedMod.settings.disableCustomColors ? Color.white : ResolveColorSet(project).finished;
-            return Color.Lerp(era, Color.white, 0.45f);
-        }
-
-        /// <summary>Built in code so the mod ships no texture.</summary>
-        private static Texture2D BuildPipTexture(int size, bool filled)
-        {
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            float radius = size / 2f;
-            float ring = size * 0.2f;
-            for (int row = 0; row < size; row++)
-            {
-                for (int column = 0; column < size; column++)
-                {
-                    float distance = Vector2.Distance(new Vector2(column + 0.5f, row + 0.5f), new Vector2(radius, radius));
-                    float alpha = Mathf.Clamp01(radius - distance);
-                    if (!filled) alpha = Mathf.Min(alpha, Mathf.Clamp01(distance - (radius - ring)));
-                    texture.SetPixel(column, row, new Color(1f, 1f, 1f, alpha));
-                }
-            }
-            texture.Apply();
-            return texture;
-        }
-
         public static void AppendCardTip(ResearchProjectDef __instance, ref string __result)
         {
-            if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(__instance, out int level, out int levels))
-                __result += "\n\n" + "ResearchOrganized_LevelTip".Translate(level, levels);
             if (ModsConfig.AnomalyActive && __instance.knowledgeCategory != null)
                 __result += "\n" + "KnowledgeCategory".Translate() + ": " + __instance.knowledgeCategory.LabelCap;
         }

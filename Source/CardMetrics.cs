@@ -19,10 +19,6 @@ namespace ResearchOrganized
         public const float SeparatorWidth = 1f;
         public const float CostPadding = 4f;
         public const float ItemGap = 8f;
-        public const float PipSize = 7f;
-        public const float PipGap = 3f;
-        public const float PipRowGap = 2f;
-        public const int MaxPips = 5;
         public const float RequirementIconSize = 16f;
 
         /// <summary>Card width; vanilla's until the first measure.</summary>
@@ -36,8 +32,6 @@ namespace ResearchOrganized
         public static float RowStepFactor => (Height + RowGap) / (VanillaHeight + RowGap);
 
         public static float NameOffset => InnerMargin + IconSize + 2f * InnerMargin + SeparatorWidth + NamePadding;
-
-        public static float PipsWidth(int count) => count <= 0 ? 0f : count * PipSize + (count - 1) * PipGap;
 
         /// <summary>Shared by the title and its counts; titles wrap onto a second line, and it widens only until every title fits in two.</summary>
         public const float TextAreaWidth = 100f;
@@ -61,8 +55,7 @@ namespace ResearchOrganized
                 float costWidth = 0f;
                 foreach (ResearchProjectDef project in projects)
                 {
-                    costWidth = Mathf.Max(costWidth, TextWidth(ResearchOrganizedMain.FormatPoints(ShownCost(project))));
-                    if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out _, out int levels)) costWidth = Mathf.Max(costWidth, PipsWidth(levels));
+                    costWidth = Mathf.Max(costWidth, ResearchLevels.HasLevel(project) ? ResearchLevels.Width : TextWidth(ResearchOrganizedMain.FormatPoints(ShownCost(project))));
                     string label = project.LabelCap;
                     float title = TextWidth(label);
                     float extras = RequirementsWidth(project);

@@ -6,7 +6,7 @@
   <ResearchOrganized_EnterFullScreenTip>Full screen: make the window as tall as the screen</ResearchOrganized_EnterFullScreenTip>
   <ResearchOrganized_ExitFullScreenTip>Exit full screen</ResearchOrganized_ExitFullScreenTip>
   <ResearchOrganized_TabCounts>Projects: {0}/{1}\nResearch points: {2}/{3}</ResearchOrganized_TabCounts>
-  <ResearchOrganized_LevelTip>Level {0} of {1}</ResearchOrganized_LevelTip>
+  <ResearchOrganized_TabCountsProjects>Projects: {0}/{1}</ResearchOrganized_TabCountsProjects>
 
   <ResearchOrganized_SectionResearchWindow>Research Window</ResearchOrganized_SectionResearchWindow>
   <ResearchOrganized_HideUnavailable>Hide Unavailable Projects</ResearchOrganized_HideUnavailable>
@@ -16,12 +16,9 @@
   <ResearchOrganized_FullScreen>Full Screen Research Window</ResearchOrganized_FullScreen>
   <ResearchOrganized_FullScreenTip>Makes the research window as tall as the screen allows and fits as many projects into each column as that height holds. The button beside the settings gear in the research window toggles this too.</ResearchOrganized_FullScreenTip>
   <ResearchOrganized_ShowTabCounts>Show Tab Project Counts</ResearchOrganized_ShowTabCounts>
-  <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project and research point totals, regardless of this setting.</ResearchOrganized_ShowTabCountsTip>
+  <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project totals, and research point totals unless Research: Levels is active.</ResearchOrganized_ShowTabCountsTip>
   <ResearchOrganized_SuppressEmergenceLines>Suppress Emergence Lines</ResearchOrganized_SuppressEmergenceLines>
   <ResearchOrganized_SuppressEmergenceLinesTip>Hides prerequisite lines into or out of Node Research's emergence nodes unless one end is selected. Turn off to always show those lines.</ResearchOrganized_SuppressEmergenceLinesTip>
-  <ResearchOrganized_ShowLevels>Show Research Levels</ResearchOrganized_ShowLevels>
-  <ResearchOrganized_ShowLevelsTip>Shows each project's cost level from Research: Costs as pips under its cost: filled up to its level, with its era's other levels empty.</ResearchOrganized_ShowLevelsTip>
-  <ResearchOrganized_RequiresResearchCosts>Requires Research: Costs.</ResearchOrganized_RequiresResearchCosts>
 
   <ResearchOrganized_SectionTabs>Tabs</ResearchOrganized_SectionTabs>
   <ResearchOrganized_CombineAllTabs>Combine All Tabs</ResearchOrganized_CombineAllTabs>
