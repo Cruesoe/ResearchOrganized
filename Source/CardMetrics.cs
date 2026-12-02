@@ -43,6 +43,7 @@ namespace ResearchOrganized
         public const float TextAreaWidth = 100f;
         public const int MaxTitleLines = 2;
         private const float TextAreaStep = 10f;
+        private const float WrapSlack = 2f;
 
         public static void Measure()
         {
@@ -53,7 +54,7 @@ namespace ResearchOrganized
                 Text.Font = GameFont.Small;
                 Text.WordWrap = true;
                 var projects = DefDatabase<ResearchProjectDef>.AllDefsListForReading;
-                // Wrapped heights can only be measured on the main thread; a background pass estimates two even lines.
+                // Wrapped heights can only be measured on the main thread; both passes first size the title for its best two-line split.
                 bool canMeasureWrap = UnityData.IsInMainThread;
                 float twoLines = MaxTitleLines * Text.LineHeightOf(GameFont.Small) + 1f;
                 float textArea = TextAreaWidth;
@@ -66,10 +67,9 @@ namespace ResearchOrganized
                     float title = TextWidth(label);
                     float extras = RequirementsWidth(project);
                     if (title <= textArea - extras) continue;
+                    textArea = Mathf.Max(textArea, Mathf.Ceil(TwoLineWidth(label)) + WrapSlack + extras);
                     if (canMeasureWrap)
                         while (textArea - extras < title && Text.CalcHeight(label, Mathf.Max(1f, textArea - extras)) > twoLines) textArea += TextAreaStep;
-                    else
-                        textArea = Mathf.Max(textArea, Mathf.Ceil(title / MaxTitleLines) + TextAreaStep + extras);
                 }
                 CostColumnWidth = costWidth + 2f;
                 Width = Mathf.Ceil(NameOffset + textArea + ItemGap + SeparatorWidth + CostPadding + CostColumnWidth + InnerMargin);
@@ -89,6 +89,21 @@ namespace ResearchOrganized
         /// <summary>Adjusted for the player's tech level once a game has a player faction, the base cost before that.</summary>
         private static float ShownCost(ResearchProjectDef project) =>
             Current.Game?.World?.factionManager?.OfPlayer != null ? project.CostApparent : project.Cost;
+
+        /// <summary>The narrowest width that fits the title on two lines without breaking a word: the wider line of its best split at a space.</summary>
+        private static float TwoLineWidth(string label)
+        {
+            string[] words = label.Split(' ');
+            if (words.Length < 2) return TextWidth(label);
+            float best = float.MaxValue;
+            for (int split = 1; split < words.Length; split++)
+            {
+                float first = TextWidth(string.Join(" ", words, 0, split));
+                float second = TextWidth(string.Join(" ", words, split, words.Length - split));
+                best = Mathf.Min(best, Mathf.Max(first, second));
+            }
+            return best;
+        }
 
         /// <summary>0 for projects with neither.</summary>
         public static float RequirementsWidth(ResearchProjectDef project)
