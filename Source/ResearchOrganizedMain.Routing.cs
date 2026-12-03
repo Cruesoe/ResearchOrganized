@@ -23,8 +23,7 @@ namespace ResearchOrganized
         private static readonly Dictionary<ResearchProjectDef, bool> reqMultiCache = new Dictionary<ResearchProjectDef, bool>();
         private static readonly Dictionary<ResearchProjectDef, bool> reqHiTechCache = new Dictionary<ResearchProjectDef, bool>();
 
-        /// <summary>Vanilla Gravship Expanded's gravtech tab, by defName or by the extension VGE
-        /// itself uses to recognize one.</summary>
+        /// <summary>By defName or by the extension VGE uses to recognize one.</summary>
         private static bool IsGravtechTab(ResearchTabDef tab)
         {
             if (tab == null) return false;
@@ -32,7 +31,6 @@ namespace ResearchOrganized
             return tab.modExtensions != null && tab.modExtensions.Any(e => e.GetType().Name == GravtechExtensionName);
         }
 
-        /// <summary>A tab that keeps its projects under "Combine All Tabs": Gravship's, or one listed in a config's uncombinedTabs.</summary>
         private static bool IsUncombinedTab(ResearchTabDef tab)
         {
             return tab != null && (IsGravtechTab(tab) || UncombinedTabs.Contains(tab.defName));
@@ -43,16 +41,7 @@ namespace ResearchOrganized
         private static readonly FieldInfo tabInfoVisibilityField = AccessTools.Field(typeof(ResearchManager), "tabInfoVisibility");
         private static readonly FieldInfo defMapValuesField = AccessTools.Field(typeof(DefMap<ResearchTabDef, bool>), "values");
 
-        /// <summary>
-        /// The running game's per-tab "info visible" flags, keyed by tab rather than by index.
-        ///
-        /// ResearchManager keeps them in a DefMap: a list read by ResearchTabDef.index and sized
-        /// to the tab count when the game was created or loaded. Hiding, restoring and
-        /// re-indexing tabs mid-game changes both, so without this a setting that brings tabs
-        /// back (turning "Combine All Tabs" off) reads past the end of that list and the
-        /// research window throws on every frame. Null when no game is running or the map has
-        /// not been created yet.
-        /// </summary>
+        /// <summary>Per-tab info flags keyed by tab: the game's DefMap is indexed by tab and sized at game load, so re-indexed tabs would read past its end. Null outside a game.</summary>
         private static Dictionary<ResearchTabDef, bool> SnapshotTabInfoVisibility()
         {
             if (!(GetTabInfoValues() is List<bool> values)) return null;
@@ -64,8 +53,7 @@ namespace ResearchOrganized
             return snapshot;
         }
 
-        /// <summary>Resizes the running game's per-tab flags to the tabs now in the database
-        /// and puts each tab's flag at its new index. A tab not seen before gets its default.</summary>
+        /// <summary>A tab not seen before gets its default.</summary>
         private static void RebuildTabInfoVisibility(Dictionary<ResearchTabDef, bool> snapshot)
         {
             if (snapshot == null || !(GetTabInfoValues() is List<bool> values)) return;
@@ -88,18 +76,7 @@ namespace ResearchOrganized
             return map == null ? null : defMapValuesField.GetValue(map) as List<bool>;
         }
 
-        /// <summary>
-        /// Raises every project to the latest tech level among its real prerequisites (hidden
-        /// ones included, layout-only virtual links not), transitively. A mod can give a
-        /// follow-up a lower tech level than what it depends on - Apex Mechanoids' Spacer
-        /// projects behind its Ultra hub - which files it on an earlier tab or era block than
-        /// its prerequisite, charges it an earlier era's research cost, and misleads anything
-        /// else reading the tech level. This changes the def itself, so all of that follows.
-        /// Projects with no tech level are left alone either way.
-        ///
-        /// Every pass starts from the tech levels first seen, so a rerun recomputes rather
-        /// than compounding.
-        /// </summary>
+        /// <summary>Raises every project to the latest tech level among its real prerequisites (hidden included, virtual links not), transitively, on the def itself. Each pass starts from the levels first seen, so reruns don't compound.</summary>
         private static void RaiseTechLevelsToPrerequisites()
         {
             const int unranked = int.MaxValue;
@@ -159,8 +136,7 @@ namespace ResearchOrganized
             var combinedTab = CombinedTab;
             foreach (var project in DefDatabase<ResearchProjectDef>.AllDefs)
             {
-                // Route from the tab the project was authored on, not wherever the last pass left
-                // it, so turning "Combine All Tabs" back off can return it to a preserved tab.
+                // Routes from the authored tab, so turning "Combine All Tabs" off can return a project to a preserved tab.
                 if (!authoredTabs.TryGetValue(project, out var authoredTab)) authoredTabs[project] = authoredTab = project.tab;
                 string currentTab = authoredTab?.defName;
                 TechLevelTabOverrides.TryGetValue(project.techLevel, out string overrideTabName);
@@ -220,12 +196,7 @@ namespace ResearchOrganized
                 if (defsListField == null || defsByNameField == null) return;
                 var defsList = (List<ResearchTabDef>)defsListField.GetValue(null);
                 var defsByName = (Dictionary<string, ResearchTabDef>)defsByNameField.GetValue(null);
-                // Vanilla's Main tab is emptied by the pass above and hidden with the rest of
-                // the empties. Node Research still collapses onto it and reads it back through
-                // its own DefsOf field and a fixed tab strip, never through this database, so
-                // the removal costs it nothing and keeps an empty tab out of the vanilla window.
-                // An ignored tab is normally kept even when empty. Under "Combine All Tabs" every
-                // tab but the uncombined ones has been emptied on purpose, so only those are kept.
+                // Main is emptied above and removed with the other empty tabs; Node Research reads it through its own field, not this database. Under "Combine All Tabs" only the uncombined tabs are kept.
                 bool combineAll = ResearchOrganizedMod.settings.combineAllTabs;
                 var toRemove = defsList.Where(t => !activeTabs.Contains(t)
                     && (combineAll ? !IsUncombinedTab(t) : !IgnoredTabs.Contains(t.defName))).ToList();
@@ -239,7 +210,6 @@ namespace ResearchOrganized
             catch (Exception ex) { Log.Error($"[Research: Organized] Hide Tabs Error: {ex.Message}"); }
         }
 
-        /// <summary>Puts every tab a previous pass removed from the def database back, so a rerun can refill it.</summary>
         private static void RestoreHiddenTabs()
         {
             if (hiddenTabs.Count == 0) return;

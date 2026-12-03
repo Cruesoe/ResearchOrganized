@@ -6,12 +6,7 @@ using ResearchOrganized.Layout;
 
 namespace ResearchOrganized.Tests
 {
-    /// <summary>
-    /// Rebuilds a tab from an in-game layout log (the "Write Layout Log" setting) and lays it out
-    /// again with the current code, so a change can be judged against the real tree.
-    ///
-    ///   ResearchOrganized.Tests.exe replay &lt;Player.log&gt; &lt;tabName&gt; [maxNodesPerColumn]
-    /// </summary>
+    /// <summary>Lays a tab from an in-game layout log ("Write Layout Log") out again with the current code. Usage: ResearchOrganized.Tests.exe replay &lt;Player.log&gt; &lt;tabName&gt; [maxNodesPerColumn]</summary>
     internal static class Replay
     {
         private static readonly Regex HeaderPattern = new Regex(@"Layout log for tab '([^']+)' \(\d+ projects;.* max (\d+) per column");
@@ -25,6 +20,7 @@ namespace ResearchOrganized.Tests
             public int Column, Row, Cost, Epoch;
             public string Hub;
             public List<string> Prereqs = new List<string>();
+            public HashSet<string> HiddenPrereqs = new HashSet<string>();
         }
 
         public static int Run(string[] args)
@@ -53,7 +49,7 @@ namespace ResearchOrganized.Tests
             var graph = new LayoutGraph(projects.Count);
             foreach (var project in projects)
                 foreach (string prereq in project.Prereqs)
-                    if (index.TryGetValue(prereq, out int parent)) graph.AddEdge(parent, index[project.Name]);
+                    if (index.TryGetValue(prereq, out int parent)) graph.AddEdge(parent, index[project.Name], !project.HiddenPrereqs.Contains(prereq));
 
             int n = projects.Count;
             var options = new LayoutOptions
@@ -146,7 +142,11 @@ namespace ResearchOrganized.Tests
                     Epoch = TechLevelOrder(position.Groups[4].Value.Trim()),
                     Cost = position.Groups[7].Success ? int.Parse(position.Groups[7].Value) : -1
                 };
-                foreach (Match prereq in PrerequisitePattern.Matches(position.Groups[6].Value)) project.Prereqs.Add(prereq.Groups[1].Value);
+                foreach (Match prereq in PrerequisitePattern.Matches(position.Groups[6].Value))
+                {
+                    project.Prereqs.Add(prereq.Groups[1].Value);
+                    if (prereq.Groups[2].Value.EndsWith(", hidden", StringComparison.Ordinal)) project.HiddenPrereqs.Add(prereq.Groups[1].Value);
+                }
                 projects.Add(project);
             }
             return projects.Count > 0;

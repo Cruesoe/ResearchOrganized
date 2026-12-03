@@ -5,13 +5,7 @@ using ResearchOrganized.Layout;
 
 namespace ResearchOrganized.Tests
 {
-    /// <summary>
-    /// Renders a real research tab as text so a layout can be judged without launching
-    /// RimWorld. Reading a grid here takes seconds; the alternative has been asking someone
-    /// to load a 200 mod save and send a screenshot.
-    ///
-    ///   ResearchOrganized.Tests.exe dump &lt;graph file&gt; &lt;techLevel&gt; [cap]
-    /// </summary>
+    /// <summary>Renders a research tab as text. Usage: ResearchOrganized.Tests.exe dump &lt;graph file&gt; &lt;techLevel&gt; [cap]</summary>
     internal static class Dump
     {
         private sealed class Project
@@ -156,9 +150,7 @@ namespace ResearchOrganized.Tests
                 if (span > worstSpan) { worstSpan = span; worstEdge = tab[edge.Parent].Name + " -> " + tab[edge.Child].Name; }
             }
 
-            // What a reader actually follows: is a project sitting next to at least one of
-            // the things it needs? A project with several prerequisites can only ever be
-            // adjacent to one of them, so counting every link understates a good layout.
+            // Counts projects beside at least one prerequisite, since a project with several can only be beside one.
             int withParents = 0, besideOne = 0, worstNearest = 0;
             string worstOrphan = "";
             for (int i = 0; i < tab.Count; i++)
@@ -201,11 +193,7 @@ namespace ResearchOrganized.Tests
             Console.WriteLine("   (cap " + options.maxNodesPerColumn + ")");
         }
 
-        /// <summary>
-        /// Mirrors ResearchOrganizedMain.FindAnchors: bottom-up by ancestor depth, a project
-        /// with enough non-anchor children becomes a hub, and its own children then stop
-        /// counting toward whether something upstream of it also qualifies.
-        /// </summary>
+        /// <summary>Mirrors ResearchOrganizedMain.FindAnchors.</summary>
         private static void FindAnchors(List<Project> tab, LayoutGraph graph, int minorThreshold, int majorThreshold,
             out bool[] isAnchor, out int[] anchorOrder)
         {

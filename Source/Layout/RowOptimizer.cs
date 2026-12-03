@@ -3,19 +3,7 @@ using System.Collections.Generic;
 
 namespace ResearchOrganized.Layout
 {
-    /// <summary>
-    /// Improves rows without changing columns, anchors, epochs, or capacity. Barycentric sweeps
-    /// make broad moves toward connected neighbors; adjacent swaps then refine the result, and a
-    /// final pass slides cards into free rows level with a prerequisite.
-    /// Swap scoring is local to incident edges, avoiding a full graph recount per candidate.
-    ///
-    /// Judged on the drawn tree alone - fewest crossing connectors, then shortest connectors,
-    /// then most level connectors. A project's authored row in its mod's XML is not considered.
-    ///
-    /// The caller passes the drawn view of the graph, so a link with no connector - a hidden
-    /// prerequisite, a virtual one - leaves no pull here at all: it has already had its say in
-    /// which column the card sits in, and there is no line to be seen crossing or wandering.
-    /// </summary>
+    /// <summary>Improves rows without changing columns, anchors, epochs or capacity: fewest crossings, then shortest, then most level connectors, judged on the drawn graph only.</summary>
     public static class RowOptimizer
     {
         private const int MaxPasses = 6;
@@ -37,7 +25,7 @@ namespace ResearchOrganized.Layout
         public static void Improve(LayoutGraph graph, LayoutOptions options, bool[] isAnchor, int[] column, int[] row)
         {
             if (graph.NodeCount < 2) return;
-            if (graph.EdgeCount == 0) return; // nothing to uncross or shorten
+            if (graph.EdgeCount == 0) return;
 
             List<LayoutGraph.Edge> edges = graph.AllEdges();
             Score current = Evaluate(graph, edges, options, column, row);
@@ -65,10 +53,7 @@ namespace ResearchOrganized.Layout
             }
         }
 
-        /// <summary>
-        /// Slides each card into a free row level with one of its prerequisites, taking along any
-        /// followers already level with it. Anchors stay put, so they stay centered on their followers.
-        /// </summary>
+        /// <summary>Slides each card into a free row level with a prerequisite, with followers already level with it; anchors stay put.</summary>
         private static bool StraightenSweep(LayoutGraph graph, List<LayoutGraph.Edge> edges, LayoutOptions options,
             bool[] isAnchor, int[] column, int[] row, ref Score current)
         {

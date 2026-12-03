@@ -7,14 +7,7 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>Node Research (ferny.noderesearch) parks every project its own window draws
-    /// onto vanilla's Main tab, remembering where each came from so its "open the vanilla
-    /// menu" button can put them back. Both halves of that go wrong when this mod reorganizes
-    /// the same projects: its collapse returns early while it believes it still holds, so its
-    /// window lists an empty Main tab, and the tabs it would restore are the ones from before
-    /// this mod sorted them. Pointing it at the finished layout fixes both, and lets the user
-    /// switch between the two windows. Reflective and entirely optional - with Node Research
-    /// absent, or its internals renamed, every call here is a no-op.</summary>
+    /// <summary>Points Node Research's remembered tabs and collapse at this mod's layout, so both its window and the vanilla one work. Reflective: with Node Research absent or renamed, every call is a no-op.</summary>
     internal static class NodeResearchCompat
     {
         private const string StartupTypeName = "BetterResearchMenu.Startup";
@@ -23,8 +16,7 @@ namespace ResearchOrganized
         private static FieldInfo originalTabsField;
         private static FieldInfo isCollapsedField;
 
-        /// <summary>The tab each project was routed to by the last pass, before Node Research
-        /// could move it.</summary>
+        /// <summary>The tab each project was routed to by the last pass, before Node Research could move it.</summary>
         private static readonly Dictionary<ResearchProjectDef, ResearchTabDef> organizedTabs = new Dictionary<ResearchProjectDef, ResearchTabDef>();
 
         public static bool Active
@@ -32,8 +24,7 @@ namespace ResearchOrganized
             get { Resolve(); return originalTabsField != null && isCollapsedField != null; }
         }
 
-        /// <summary>Records where this pass routed every project. Called before anything else
-        /// can touch the tabs.</summary>
+        /// <summary>Called before anything else can touch the tabs.</summary>
         public static void RecordRouting()
         {
             if (!Active) return;
@@ -41,8 +32,7 @@ namespace ResearchOrganized
             foreach (var project in DefDatabase<ResearchProjectDef>.AllDefs) organizedTabs[project] = project.tab;
         }
 
-        /// <summary>Repoints Node Research's remembered tabs at wherever this pass routed each
-        /// project, and clears its collapsed flag so its next window open really re-collapses.</summary>
+        /// <summary>Also clears its collapsed flag so its next window open re-collapses.</summary>
         public static void SyncTabs()
         {
             if (!Active) return;
@@ -58,9 +48,7 @@ namespace ResearchOrganized
             catch (Exception ex) { Log.Error($"[Research: Organized] Node Research sync error: {ex.Message}"); }
         }
 
-        /// <summary>Postfix on Node Research's restore, run when its "open the vanilla menu"
-        /// button is pressed. Puts every project back on the tab this mod chose, whatever
-        /// Node Research remembered, and brings the new vanilla window's tabs up to date.</summary>
+        /// <summary>Postfix on Node Research's restore (its "open the vanilla menu" button): puts every project back on this mod's tab.</summary>
         public static void AfterRestore()
         {
             try
@@ -84,9 +72,7 @@ namespace ResearchOrganized
             if (tabs == null || tabs.FieldType != typeof(Dictionary<ResearchProjectDef, ResearchTabDef>)) return;
             if (collapsed == null || collapsed.FieldType != typeof(bool)) return;
 
-            // Reading its fields would run Node Research's static constructor, which moves every
-            // project to Main. Run it now, before this pass routes anything, rather than midway
-            // through SyncTabs, where it left all projects on Main.
+            // Reading its fields runs Node Research's static constructor, which moves every project to Main; run it now, before this pass routes anything.
             System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(startupType.TypeHandle);
             originalTabsField = tabs;
             isCollapsedField = collapsed;

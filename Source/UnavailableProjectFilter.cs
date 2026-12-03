@@ -6,10 +6,7 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>
-    /// "Hide Unavailable Projects" hides unfinished projects that cannot be started now; "Hide Future Tech Levels"
-    /// hides unfinished projects above the colony's tech level. The current project always shows, and positions are unchanged.
-    /// </summary>
+    /// <summary>The current project always shows, and positions are unchanged.</summary>
     public static class UnavailableProjectFilter
     {
         private static readonly FieldInfo visibleCacheField = AccessTools.Field(typeof(MainTabWindow_Research), "cachedVisibleResearchProjects");
@@ -57,7 +54,6 @@ namespace ResearchOrganized
             });
         }
 
-        /// <summary>Drops the research window's visible-project cache so it is rebuilt on its next draw.</summary>
         public static void Invalidate()
         {
             if (visibleCacheField == null || Current.ProgramState != ProgramState.Playing) return;

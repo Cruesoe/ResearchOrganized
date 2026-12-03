@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Pulls every ResearchProjectDef out of the game and the installed mods into one
-# pipe-delimited file, so the layout can be exercised against a realistic tree
-# without launching RimWorld.
-#
-#   defName|techLevel|baseCost|prereq,prereq,...
-#
-# Caveat worth remembering when reading the output: PatchOperations are NOT applied.
-# Mods that rewrite prerequisites through patches - which the Progression pack does a
-# lot of - will differ from what the game actually loads. This is for judging whether
-# a layout reads well on a realistic graph, not for reproducing one exact tab.
+# Pulls every ResearchProjectDef from the game and installed mods into one file: defName|techLevel|baseCost|prereq,prereq,...
+# PatchOperations are not applied, so patched prerequisites differ from what the game loads.
 set -u
 
 OUT="${1:-research-graph.txt}"

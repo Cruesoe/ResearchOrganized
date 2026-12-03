@@ -68,12 +68,7 @@ namespace ResearchOrganized
         private static readonly Color SettingsButtonColor = new Color(0.6f, 0.6f, 0.6f);
         private static readonly Texture2D SettingsGearTex = BuildGearTexture(64);
 
-        /// <summary>
-        /// A white eight-toothed gear with a center hole, tinted when drawn. Vanilla has no plain
-        /// settings gear to borrow, so it is built here like the foundation notch. Each pixel is
-        /// 4x4 supersampled for smooth edges; one tooth points straight up, and teeth taper
-        /// slightly towards the tip.
-        /// </summary>
+        /// <summary>Built in code, as vanilla has no plain gear to borrow; 4x4 supersampled.</summary>
         private static Texture2D BuildGearTexture(int size)
         {
             const int teeth = 8;
@@ -86,8 +81,7 @@ namespace ResearchOrganized
                 float r = Mathf.Sqrt(dx * dx + dy * dy);
                 if (r < holeRadius || r > toothRadius) return false;
                 if (r <= bodyRadius) return true;
-                // Screen y grows downward here, so angle -90 degrees is straight up; the 0.5
-                // offset centers a tooth there.
+                // Screen y grows downward, so -90 degrees is straight up; the 0.5 offset centers a tooth there.
                 float turn = Mathf.Atan2(dy, dx) / (2f * Mathf.PI) * teeth + 0.5f;
                 float fraction = turn - Mathf.Floor(turn);
                 float halfWidth = toothDuty / 2f * (1f - taper * (r - bodyRadius) / (toothRadius - bodyRadius));
@@ -131,6 +125,8 @@ namespace ResearchOrganized
                 researchWindowWidthStale = false;
                 ApplyCurTab(__instance, __instance.CurTab);
             }
+            // Core's title bar has these buttons instead.
+            if (HasCoreTitleBar(__instance)) return;
 
             // A row left of Semi Random Research's button: the gear, then the full screen toggle.
             float right = leftOutRect.xMax;
@@ -150,26 +146,17 @@ namespace ResearchOrganized
             string toggleTip = TranslationCache.Get(fullScreen ? "ResearchOrganized_ExitFullScreenTip" : "ResearchOrganized_EnterFullScreenTip");
             if (Widgets.ButtonImage(toggleRect, fullScreen ? ExitFullScreenTex : EnterFullScreenTex, SettingsButtonColor, GenUI.MouseoverColor, true, toggleTip))
             {
-                ResearchOrganizedMod.settings.fullScreenResearch = !fullScreen;
-                ResearchOrganizedMod.settings.Write();
+                ToggleFullScreen();
                 Event.current.Use();
             }
         }
 
-        /// <summary>
-        /// Brings the research window, open or not, up to date after a re-layout. The window builds its
-        /// tab strip only in PostOpen and caches the current tab's width, so without this a
-        /// settings change made from the gear button shows removed tabs and a stale scroll
-        /// width until the window is reopened. PostOpen itself is not rerun because it also
-        /// starts the window's sounds. Mirrors what PostOpen does to the tab list.
-        /// </summary>
+        /// <summary>Updates the research window's tab strip and view width after a re-layout, open or not; PostOpen isn't rerun as it also starts the window's sounds.</summary>
         public static void RefreshOpenResearchWindow()
         {
             try
             {
-                // The research tab's window is one persistent instance, reused on every open, so
-                // fix it up even while closed: its remembered tab may now be hidden, and a hidden
-                // tab's stale index would be read past the end of the tab-info flags on reopen.
+                // The window is one persistent instance; a hidden remembered tab's stale index would read past the tab-info flags on reopen.
                 if (Current.Game == null) return;
                 var window = MainButtonDefOf.Research?.TabWindow as MainTabWindow_Research
                              ?? Find.WindowStack?.WindowOfType<MainTabWindow_Research>();
@@ -187,9 +174,7 @@ namespace ResearchOrganized
                     target = selectedProject?.tab ?? DefDatabase<ResearchTabDef>.AllDefsListForReading.FirstOrDefault();
                 }
 
-                // The setter measures text through Unity's GUI, which crashes the game off the main
-                // thread, and a save loads on a background thread. There, only store the tab and
-                // let the left panel, drawn before the tree, recompute the width.
+                // The setter measures text through Unity's GUI, which crashes off the main thread; there, only the tab is stored.
                 if (UnityData.IsInMainThread) ApplyCurTab(window, target);
                 else
                 {
@@ -205,7 +190,6 @@ namespace ResearchOrganized
         /// <summary>Set when the window's visible projects may have changed; the next draw rebuilds the tab strip.</summary>
         public static bool tabStripDirty = true;
 
-        /// <summary>Fills the window's tab strip the way vanilla PostOpen does, keeping only <paramref name="shown"/> tabs when given.</summary>
         private static void BuildTabStrip(MainTabWindow_Research window, System.Collections.IList tabs, HashSet<ResearchTabDef> shown)
         {
             tabs.Clear();
@@ -270,17 +254,20 @@ namespace ResearchOrganized
         }
 
 
-        /// <summary>PostOpen postfix: vanilla refills the tab strip with every tab, so it is rebuilt on the next draw, and counts are recomputed.</summary>
+        /// <summary>Vanilla refills the tab strip with every tab, so it is rebuilt on the next draw.</summary>
         public static void OnResearchWindowOpened()
         {
             // A full screen layout left over from before full screen was turned off is undone, and the window resized, on the first draw.
             fullScreenApplied = ResearchOrganizedMod.settings.fullScreenResearch || layoutTreeHeight > 0f;
+            researchWindowOpenedAt = Time.realtimeSinceStartup;
+            ClearOwnUnlocks();
+            ResetTreeDrag();
             tabRecordDefs.Clear();
             MarkTabStripDirty();
             InvalidateTabStats();
         }
 
-        /// <summary>Strips a tab tooltip that is nothing but markup, then appends the tab's live project and research point counts.</summary>
+        /// <summary>Strips a tab tooltip that is nothing but markup, then appends the tab's live project counts, and research point counts without Research: Unified.</summary>
         public static void AppendTabCounts(object __instance, ref string __result)
         {
             if (!__result.NullOrEmpty() && __result.StripTags().Trim().Length == 0) __result = "";
@@ -288,12 +275,14 @@ namespace ResearchOrganized
             if (!(TabRecordDef(__instance) is ResearchTabDef tabDef)) return;
 
             var stats = GetTabStats(tabDef);
-            string counts = "ResearchOrganized_TabCounts".Translate(stats.completedProjects, stats.totalProjects,
-                stats.completedPoints.ToString("F0"), stats.totalPoints.ToString("F0"));
+            // Research: Unified hides research points
+            string counts = ResearchLevels.HidesCosts
+                ? "ResearchOrganized_TabCountsProjects".Translate(stats.completedProjects, stats.totalProjects)
+                : "ResearchOrganized_TabCounts".Translate(stats.completedProjects, stats.totalProjects, stats.completedPoints.ToString("F0"), stats.totalPoints.ToString("F0"));
             __result = __result.NullOrEmpty() ? counts : __result + "\n\n" + counts;
         }
 
-        /// <summary>Sets every tab's label, with its completed/total count when that setting is on. Runs on every event the window draws.</summary>
+        /// <summary>Runs on every event the window draws.</summary>
         public static void UpdateTabLabelsWithCounts(MainTabWindow_Research __instance)
         {
             var tabRecords = TabRecords(__instance);
@@ -320,7 +309,6 @@ namespace ResearchOrganized
         private static readonly Dictionary<ResearchTabDef, TabStats> tabStats = new Dictionary<ResearchTabDef, TabStats>();
         private static bool tabStatsValid;
 
-        /// <summary>Drops the cached tab counts; they are rebuilt in one pass on next use.</summary>
         public static void InvalidateTabStats() => tabStatsValid = false;
 
         private static TabStats GetTabStats(ResearchTabDef tabDef)

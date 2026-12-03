@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Build settings, game references, and assembly staging are repository-local. -->
   <PropertyGroup>
     <RootNamespace>ResearchOrganized</RootNamespace>
     <AssemblyName>ResearchOrganized</AssemblyName>
-    <UnityModules>CoreModule;IMGUIModule</UnityModules>
+    <UnityModules>CoreModule;IMGUIModule;TextRenderingModule</UnityModules>
   </PropertyGroup>
+
+  <!-- The UI Rethemed add-on is its own project, built against UI Rethemed - Core. -->
+  <ItemGroup>
+    <Compile Remove="UIRethemed\**" />
+    <None Remove="UIRethemed\**" />
+  </ItemGroup>
 </Project>

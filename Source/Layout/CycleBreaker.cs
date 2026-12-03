@@ -2,11 +2,7 @@ using System.Collections.Generic;
 
 namespace ResearchOrganized.Layout
 {
-    /// <summary>
-    /// Finds every cyclic strongly connected component and gives each one a deterministic
-    /// low-feedback ordering. Edges opposing that order are reversed, yielding a DAG while
-    /// disturbing fewer authored relationships than traversal-order back-edge selection.
-    /// </summary>
+    /// <summary>Gives each cyclic strongly connected component a deterministic low-feedback ordering and reverses the edges opposing it, yielding a DAG.</summary>
     public static class CycleBreaker
     {
         public sealed class Result
@@ -45,10 +41,7 @@ namespace ResearchOrganized.Layout
             return result;
         }
 
-        /// <summary>
-        /// Eades-style source/sink peeling. When no source or sink exists, choose the node with
-        /// the largest outgoing-minus-incoming degree; stable caller rank breaks ties.
-        /// </summary>
+        /// <summary>Eades-style source/sink peeling; with no source or sink, takes the node with the largest out-minus-in degree, ties broken by caller rank.</summary>
         private static List<int> LowFeedbackOrder(LayoutGraph graph, List<int> component, int[] tieRank)
         {
             var remaining = new HashSet<int>(component);
