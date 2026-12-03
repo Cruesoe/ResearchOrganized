@@ -6,11 +6,11 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>Draws Research: Levels' symbols in place of a project's cost by calling its LevelStars by name; inert without it. Lifetime: session.</summary>
+    /// <summary>Draws Research: Unified's symbols in place of a project's cost by calling its LevelStars by name; inert without it. Lifetime: session.</summary>
     public static class ResearchLevels
     {
-        public const string PackageId = "cruesoe.research.levels";
-        private const string LevelStarsTypeName = "ResearchLevels.LevelStars";
+        public const string PackageId = "cruesoe.research.unified";
+        private const string LevelStarsTypeName = "ResearchUnified.LevelStars";
         public const float SymbolSize = 13f;
 
         private delegate bool TryGetLevelFn(ResearchProjectDef project, out int level);
@@ -31,7 +31,7 @@ namespace ResearchOrganized
 
         public static bool HasLevel(ResearchProjectDef project) => project != null && Available && tryGetLevel(project, out _);
 
-        /// <summary>Research: Levels shows costs as numbers in dev mode, for testing.</summary>
+        /// <summary>Research: Unified shows costs as numbers in dev mode, for testing.</summary>
         public static bool HidesCosts => Available && !Prefs.DevMode;
 
         public static bool HidesCost(ResearchProjectDef project) => !Prefs.DevMode && HasLevel(project);
@@ -52,7 +52,7 @@ namespace ResearchOrganized
             var width = Bind<Func<float, float>>(type, "WidthFor");
             if (get == null || drawer == null || width == null)
             {
-                Log.Warning("[Research: Organized] Research: Levels' symbols couldn't be found; cards show the cost.");
+                Log.Warning("[Research: Organized] Research: Unified's symbols couldn't be found; cards show the cost.");
                 return;
             }
             tryGetLevel = get;

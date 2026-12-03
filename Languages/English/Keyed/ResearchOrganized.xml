@@ -16,7 +16,7 @@
   <ResearchOrganized_FullScreen>Full Screen Research Window</ResearchOrganized_FullScreen>
   <ResearchOrganized_FullScreenTip>Makes the research window as tall as the screen allows and fits as many projects into each column as that height holds. The button beside the settings gear in the research window toggles this too.</ResearchOrganized_FullScreenTip>
   <ResearchOrganized_ShowTabCounts>Show Tab Project Counts</ResearchOrganized_ShowTabCounts>
-  <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project totals, and research point totals unless Research: Levels is active.</ResearchOrganized_ShowTabCountsTip>
+  <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project totals, and research point totals unless Research: Unified is active.</ResearchOrganized_ShowTabCountsTip>
   <ResearchOrganized_SuppressEmergenceLines>Suppress Emergence Lines</ResearchOrganized_SuppressEmergenceLines>
   <ResearchOrganized_SuppressEmergenceLinesTip>Hides prerequisite lines into or out of Node Research's emergence nodes unless one end is selected. Turn off to always show those lines.</ResearchOrganized_SuppressEmergenceLinesTip>
 

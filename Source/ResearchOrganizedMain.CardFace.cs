@@ -28,7 +28,7 @@ namespace ResearchOrganized
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
         private static readonly Dictionary<ResearchProjectDef, CardText> cardTexts = new Dictionary<ResearchProjectDef, CardText>();
 
-        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column, or Research: Levels' symbols in its place; vanilla's label, cost row and knowledge strip are skipped.</summary>
+        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column, or Research: Unified's symbols in its place; vanilla's label, cost row and knowledge strip are skipped.</summary>
         private static void DrawCardContents(Rect rect, ResearchProjectDef project, Color textColor, Color lineColor)
         {
             bool repaint = Event.current.type == EventType.Repaint;

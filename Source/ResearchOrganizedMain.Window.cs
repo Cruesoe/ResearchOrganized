@@ -267,7 +267,7 @@ namespace ResearchOrganized
             InvalidateTabStats();
         }
 
-        /// <summary>Strips a tab tooltip that is nothing but markup, then appends the tab's live project counts, and research point counts without Research: Levels.</summary>
+        /// <summary>Strips a tab tooltip that is nothing but markup, then appends the tab's live project counts, and research point counts without Research: Unified.</summary>
         public static void AppendTabCounts(object __instance, ref string __result)
         {
             if (!__result.NullOrEmpty() && __result.StripTags().Trim().Length == 0) __result = "";
@@ -275,7 +275,7 @@ namespace ResearchOrganized
             if (!(TabRecordDef(__instance) is ResearchTabDef tabDef)) return;
 
             var stats = GetTabStats(tabDef);
-            // Research: Levels hides research points
+            // Research: Unified hides research points
             string counts = ResearchLevels.HidesCosts
                 ? "ResearchOrganized_TabCountsProjects".Translate(stats.completedProjects, stats.totalProjects)
                 : "ResearchOrganized_TabCounts".Translate(stats.completedProjects, stats.totalProjects, stats.completedPoints.ToString("F0"), stats.totalPoints.ToString("F0"));
