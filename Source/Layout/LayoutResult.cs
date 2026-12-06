@@ -7,7 +7,6 @@ namespace ResearchOrganized.Layout
         public float[] X;
         public float[] Y;
 
-        /// <summary>Column index per node.</summary>
         public int[] Layer;
 
         public HashSet<int> NodesInCycles = new HashSet<int>();

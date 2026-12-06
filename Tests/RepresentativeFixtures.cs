@@ -59,8 +59,7 @@ namespace ResearchOrganized.Tests
             return graph;
         }
 
-        /// <summary>Loads the whole active-modlist dump as one combined tab, with each project's
-        /// era bucket (tech level order, Undefined last) in <paramref name="bucket"/>.</summary>
+        /// <summary>The whole dump as one combined tab, with each project's era bucket (tech level order, Undefined last) in <paramref name="bucket"/>.</summary>
         public static LayoutGraph LoadAll(out int[] bucket)
         {
             string[] levels = { "Animal", "Neolithic", "Medieval", "Industrial", "Spacer", "Ultra", "Archotech" };

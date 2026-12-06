@@ -8,23 +8,8 @@ namespace ResearchOrganized
 {
     public static partial class ResearchOrganizedMain
     {
-        /// <summary>
-        /// Finds the hubs each tab should be built around: a project with enough same-tab
-        /// follow-ups is a hub, and once it is, its own children stop counting toward whether
-        /// something upstream of it also qualifies - so a chain of hubs is not inflated by
-        /// double-counting the same descendants.
-        ///
-        /// Evaluated bottom-up (deepest projects first) so that "already an anchor" is known
-        /// for every child before its ancestors are checked. This is what the original mod
-        /// used to isolate a big hub like Electricity onto its own column instead of burying
-        /// it among a hundred other projects at the same depth.
-        ///
-        /// Run once per layout group, over that group's own links only, so nothing outside the
-        /// block a project is drawn in can decide whether it is a hub or where it falls in the
-        /// placement order.
-        /// </summary>
-        /// <param name="combinedTab">The "Combine All Tabs" tab, if any. Its era blocks are laid
-        /// out as separate tabs would be, so each is its own group.</param>
+        /// <summary>A project with enough same-group follow-ups is a hub, and its children then stop counting toward its ancestors; evaluated deepest first, once per layout group.</summary>
+        /// <param name="combinedTab">Its era blocks are each their own group.</param>
         /// <param name="majorAnchors">The anchors that are major hubs, each placed alone in a new column.</param>
         private static HashSet<ResearchProjectDef> FindAnchors(ResearchTabDef combinedTab, out Dictionary<ResearchProjectDef, int> anchorOrder,
             out HashSet<ResearchProjectDef> majorAnchors)
@@ -41,13 +26,10 @@ namespace ResearchOrganized
             return anchors;
         }
 
-        /// <summary>
-        /// The projects laid out together, and so able to influence each other's placement: one
-        /// tab, or one era block of the combined tab, which <see cref="TabLayout.ComputeBuckets"/>
-        /// lays out as a separate tab would be.
-        /// </summary>
+        /// <summary>One tab, or one era block of the combined tab.</summary>
         private static List<List<ResearchProjectDef>> GroupProjectsForLayout(ResearchTabDef combinedTab)
         {
+            if (ResearchOrganizedMod.settings.ignoreEras) combinedTab = null;
             var byTab = new Dictionary<ResearchTabDef, Dictionary<int, List<ResearchProjectDef>>>();
             foreach (var project in DefDatabase<ResearchProjectDef>.AllDefsListForReading)
             {
@@ -67,12 +49,7 @@ namespace ResearchOrganized
         /// <summary>Projects that are always major anchors when they have follow-ups in their group, whatever the thresholds.</summary>
         private static readonly HashSet<string> ForcedMajorAnchors = new HashSet<string> { "ShipBasics" };
 
-        /// <summary>
-        /// Picks one group's hubs and their placement order, counting only links whose both ends
-        /// are in the group. Order is numbered from zero per group; <see cref="EpochLayout"/> only
-        /// ever compares two anchors drawn in the same block, so the numbers never need to mean
-        /// anything across groups.
-        /// </summary>
+        /// <summary>Counts only links within the group; order is numbered per group, as <see cref="EpochLayout"/> only compares anchors in the same block.</summary>
         private static void FindAnchorsInGroup(List<ResearchProjectDef> group,
             HashSet<ResearchProjectDef> anchors, Dictionary<ResearchProjectDef, int> anchorOrder, HashSet<ResearchProjectDef> majors)
         {
@@ -139,7 +116,6 @@ namespace ResearchOrganized
             majors.UnionWith(majorAnchors);
         }
 
-        /// <summary>Everything <paramref name="node"/> depends on without leaving its group.</summary>
         private static int CountAncestorsInGroup(ResearchProjectDef node,
             Dictionary<ResearchProjectDef, List<ResearchProjectDef>> parentMap)
         {

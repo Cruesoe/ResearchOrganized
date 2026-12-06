@@ -5,6 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace ResearchOrganized
 {
@@ -13,11 +14,7 @@ namespace ResearchOrganized
         private const float NormalBrightness = 0.5f;
         private const float UnavailableBrightness = 0.2f;
 
-        /// <summary>Marks Node Research's foundation technologies with a small triangle in the
-        /// card's top-right corner. A border color was tried first, but vanilla already borders
-        /// the selected project and colors the active one in similar gold, so a shape is used
-        /// instead and the border is left to vanilla. Top-right because Anomaly cards put their
-        /// knowledge icon on the left.</summary>
+        /// <summary>Marks Node Research's foundation technologies with a triangle in the card's top-right corner.</summary>
         private static readonly Color FoundationGold = new Color(0.75f, 0.62f, 0.32f, 0.9f);
         private const float FoundationNotchSize = 12f;
         private const int FoundationNotchTextureSize = 32;
@@ -69,20 +66,13 @@ namespace ResearchOrganized
             TabToThemeMap["TabUltra"] = TechLevel.Ultra;
             TabToThemeMap["TabArchotech"] = TechLevel.Archotech;
 
-            // Vanilla Gravship Expanded's gravtech tab is left where the tab pass found it, and
-            // the projects on it span tech levels - Odyssey's OrbitalTech is still Industrial - so
-            // coloring them per project draws that one tab in mixed colors. Gravtech is
-            // spacer-era content, so pin the whole tab to spacer. The defName covers the tab as it
-            // ships; the sweep below covers a rename, since that extension is what VGE itself uses
-            // to recognize a gravtech tab. A tabThemes entry in a config def still wins over both,
-            // because LoadConfigs runs after this.
+            // The gravtech tab spans tech levels, so it is pinned to Spacer, by defName or by VGE's own extension; a config's tabThemes entry still wins, as LoadConfigs runs after this.
             foreach (var tab in DefDatabase<ResearchTabDef>.AllDefs)
             {
                 if (IsGravtechTab(tab)) TabToThemeMap[tab.defName] = TechLevel.Spacer;
             }
         }
 
-        /// <summary>Replaces ListProjects' card draw with <see cref="DrawCustomButtonText"/>, passing the project in place of its progress.</summary>
         public static IEnumerable<CodeInstruction> ColorTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             var list = instructions.ToList();
@@ -103,6 +93,8 @@ namespace ResearchOrganized
 
         public static bool DrawCustomButtonText(ref Rect rect, string label, Color bgColor, Color textColor, Color borderColor, Color unfilledBgColor, bool cacheHeight, float borderSize, bool doMouseOverSound, bool active, ResearchProjectDef project)
         {
+            // Vanilla sizes the card from its label; every card is the same fixed height.
+            rect.height = CardMetrics.Height;
             if (!ResearchOrganizedMod.settings.disableCustomColors)
             {
                 ColorSet set = ResolveColorSet(project);
@@ -111,7 +103,18 @@ namespace ResearchOrganized
             }
             bool isFoundation = ResearchOrganizedLayout.IsFoundationTech(project);
             if (ResearchOrganizedLayout.cyclicNodes.Contains(project)) { borderColor = Color.red; borderSize = 2f; }
-            bool result = Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseOverSound, active, project.ProgressPercent);
+            bool result;
+            // Vanilla passes an empty label and draws the card's text itself, so a Core face replaces only the button.
+            if (DrawCoreCard(rect, unfilledBgColor, bgColor, project.ProgressPercent, borderColor, borderSize > 1f))
+            {
+                if (doMouseOverSound) MouseoverSounds.DoRegion(rect);
+                result = active && Widgets.ButtonInvisible(rect, false);
+            }
+            else
+            {
+                result = Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseOverSound, active, project.ProgressPercent);
+            }
+            DrawCardContents(rect, project, textColor, new Color(borderColor.r, borderColor.g, borderColor.b, borderColor.a * 0.6f));
             if (isFoundation)
             {
                 var notch = new Rect(rect.xMax - FoundationNotchSize, rect.yMin, FoundationNotchSize, FoundationNotchSize);
@@ -124,10 +127,7 @@ namespace ResearchOrganized
             return result;
         }
 
-        /// <summary>A white right-angled triangle filling the top-right half of the texture,
-        /// with a soft diagonal edge, tinted by GUI.color when drawn. Built in code so the mod
-        /// ships no texture. Unity texture rows run bottom-up, so screen row r is texture row
-        /// size - 1 - r.</summary>
+        /// <summary>Built in code so the mod ships no texture; texture rows run bottom-up, so screen row r is texture row size - 1 - r.</summary>
         private static Texture2D BuildCornerNotchTexture(int size)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -147,22 +147,12 @@ namespace ResearchOrganized
             return texture;
         }
 
-        /// <summary>
-        /// Makes vanilla skip prerequisite lines that are only noise. ListProjects draws a line
-        /// only when the prerequisite's tab equals CurTab; this sits on the CurTab side of that
-        /// comparison and answers null to skip one, since null never equals a real tab.
-        /// Skipped:
-        /// - on the combined tab, any line between two eras, when the "Lines Between Eras" setting is off;
-        /// - on any tab, a line into or out of a Node Research emergence node, unless one of
-        ///   its two ends is selected, so its highlighted requirements still show on click - only
-        ///   when the "Suppress Emergence Lines" setting is on.
-        /// Everything else gets CurTab back unchanged, so vanilla behaves exactly as before.
-        /// </summary>
+        /// <summary>Sits on the CurTab side of ListProjects' line check and returns null to skip a line: between eras on the combined tab with "Lines Between Eras" off, or to an emergence node with "Suppress Emergence Lines" on unless an end is selected.</summary>
         public static ResearchTabDef PrerequisiteLineTab(ResearchTabDef curTab, MainTabWindow_Research window,
             ResearchProjectDef project, ResearchProjectDef prerequisite)
         {
             if (curTab == null) return curTab;
-            if (curTab == activeCombinedTab && !ResearchOrganizedMod.settings.crossEraLines
+            if (curTab == activeCombinedTab && !ResearchOrganizedMod.settings.crossEraLines && !ResearchOrganizedMod.settings.ignoreEras
                 && ResearchOrganizedLayout.EraBucket(project) != ResearchOrganizedLayout.EraBucket(prerequisite)) return null;
             if (ResearchOrganizedMod.settings.suppressEmergenceLines
                 && (ResearchOrganizedLayout.IsEraCapstone(project) || ResearchOrganizedLayout.IsEraCapstone(prerequisite)))
@@ -173,14 +163,7 @@ namespace ResearchOrganized
             return curTab;
         }
 
-        /// <summary>
-        /// Routes the prerequisite-tab comparison in ListProjects' line loop through
-        /// <see cref="PrerequisiteLineTab"/>. Matches
-        /// <c>ldloc item; ldfld prerequisites</c> to learn which local holds the project, then the first
-        /// <c>ldloc prereq; ldfld tab; ldarg.0; call get_CurTab</c> after it, and appends the window,
-        /// project and prerequisite plus the helper call. Leaves the method untouched, with a
-        /// warning, if the shape is not found.
-        /// </summary>
+        /// <summary>Matches <c>ldloc item; ldfld prerequisites</c>, then the first <c>ldloc prereq; ldfld tab; ldarg.0; call get_CurTab</c> after it, and routes it through <see cref="PrerequisiteLineTab"/>; leaves the method untouched, with a warning, if not found.</summary>
         public static IEnumerable<CodeInstruction> CrossEraLineTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             var list = instructions.ToList();

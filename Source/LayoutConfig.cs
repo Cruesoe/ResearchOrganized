@@ -1,6 +1,5 @@
 namespace ResearchOrganized
 {
-    /// <summary>Per-tab layout spacing from a config def's targetTabs.</summary>
     public class LayoutConfig
     {
         public float xStep = 1f;

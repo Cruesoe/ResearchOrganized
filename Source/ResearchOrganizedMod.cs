@@ -24,6 +24,7 @@ namespace ResearchOrganized
         /// <summary>Values the layout was actually built with, so we know when to redo it.</summary>
         private bool appliedCombineAllTabs;
         private bool appliedCombineIndustrial;
+        private bool appliedIgnoreEras;
         private bool appliedSeparateEras;
         private int appliedMinorAnchorThreshold;
         private int appliedMajorAnchorThreshold;
@@ -40,6 +41,7 @@ namespace ResearchOrganized
             settings = GetSettings<ResearchOrganizedSettings>();
             appliedCombineAllTabs = settings.combineAllTabs;
             appliedCombineIndustrial = settings.combineIndustrial;
+            appliedIgnoreEras = settings.ignoreEras;
             appliedSeparateEras = settings.separateEras;
             appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
@@ -50,11 +52,11 @@ namespace ResearchOrganized
 
         public override string SettingsCategory() => "Research: Organized";
 
-        /// <summary>Saves, refreshes colors and the visibility filter, and rebuilds the layout when a structural setting changed.</summary>
         public override void WriteSettings()
         {
             bool structureChanged = settings.combineAllTabs != appliedCombineAllTabs
                                  || settings.combineIndustrial != appliedCombineIndustrial
+                                 || settings.ignoreEras != appliedIgnoreEras
                                  || settings.separateEras != appliedSeparateEras
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
@@ -68,6 +70,7 @@ namespace ResearchOrganized
             {
                 appliedCombineAllTabs = settings.combineAllTabs;
                 appliedCombineIndustrial = settings.combineIndustrial;
+                appliedIgnoreEras = settings.ignoreEras;
                 appliedSeparateEras = settings.separateEras;
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
@@ -76,7 +79,6 @@ namespace ResearchOrganized
             appliedWriteLayoutLog = settings.writeLayoutLog;
         }
 
-        /// <summary>Two columns: research window and tabs on the left, colors and layout on the right, with the reset button below.</summary>
         public override void DoSettingsWindowContents(Rect inRect)
         {
             Rect outRect = new Rect(inRect.x, inRect.y, inRect.width, inRect.height - ResetButtonHeight - 10f);
@@ -145,10 +147,15 @@ namespace ResearchOrganized
             }
 
             Checkbox(listing, "ResearchOrganized_CombineAllTabs", "ResearchOrganized_CombineAllTabsTip", ref settings.combineAllTabs);
+            Checkbox(listing, "ResearchOrganized_IgnoreEras", "ResearchOrganized_IgnoreErasTip", ref settings.ignoreEras, SubOptionIndent,
+                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+
+            bool eraBlocks = combineAll && !settings.ignoreEras;
+            string eraBlocksTipKey = combineAll ? "ResearchOrganized_RequiresEraBlocks" : "ResearchOrganized_RequiresCombineAllTabs";
             Checkbox(listing, "ResearchOrganized_SeparateEras", "ResearchOrganized_SeparateErasTip", ref settings.separateEras, SubOptionIndent,
-                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+                !eraBlocks, eraBlocksTipKey);
             Checkbox(listing, "ResearchOrganized_CrossEraLines", "ResearchOrganized_CrossEraLinesTip", ref settings.crossEraLines, SubOptionIndent,
-                !combineAll, "ResearchOrganized_RequiresCombineAllTabs");
+                !eraBlocks, eraBlocksTipKey);
         }
 
         private void DrawColorsSection(Listing_Standard listing)
@@ -192,7 +199,7 @@ namespace ResearchOrganized
             listing.Gap(4f);
         }
 
-        /// <summary>A checkbox row with a tooltip; a disabled row is greyed and inert, with <paramref name="disabledTipKey"/> as its tooltip.</summary>
+        /// <summary>A disabled row is greyed and inert, with <paramref name="disabledTipKey"/> as its tooltip.</summary>
         private void Checkbox(Listing_Standard listing, string key, string tipKey, ref bool value, float indent = 0f,
             bool disabled = false, string disabledTipKey = null)
         {

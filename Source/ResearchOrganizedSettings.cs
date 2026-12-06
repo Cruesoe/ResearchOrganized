@@ -7,6 +7,7 @@ namespace ResearchOrganized
     {
         public bool combineAllTabs = false;
         public bool combineIndustrial = false;
+        public bool ignoreEras = false;
         public bool separateEras = false;
         public bool crossEraLines = true;
         public int minorAnchorChildThreshold = 3;
@@ -34,6 +35,7 @@ namespace ResearchOrganized
             base.ExposeData();
             Scribe_Values.Look(ref combineAllTabs, "combineAllTabs", false);
             Scribe_Values.Look(ref combineIndustrial, "combineIndustrial", false);
+            Scribe_Values.Look(ref ignoreEras, "ignoreEras", false);
             Scribe_Values.Look(ref separateEras, "separateEras", false);
             Scribe_Values.Look(ref crossEraLines, "crossEraLines", true);
             Scribe_Values.Look(ref minorAnchorChildThreshold, "minorAnchorChildThreshold", 3);
@@ -60,6 +62,7 @@ namespace ResearchOrganized
         {
             combineAllTabs = defaults.combineAllTabs;
             combineIndustrial = defaults.combineIndustrial;
+            ignoreEras = defaults.ignoreEras;
             separateEras = defaults.separateEras;
             crossEraLines = defaults.crossEraLines;
             minorAnchorChildThreshold = defaults.minorAnchorChildThreshold;

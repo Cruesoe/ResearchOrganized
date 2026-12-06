@@ -7,37 +7,17 @@ using Verse;
 
 namespace ResearchOrganized
 {
-    /// <summary>
-    /// Adapter between RimWorld's research defs and the pure layout core in
-    /// <see cref="ResearchOrganized.Layout"/>.
-    ///
-    /// Everything game-specific lives here: reading prerequisites, deciding which projects
-    /// matter most on a tab, and writing coordinates back onto the defs. The layout
-    /// decisions are made by <see cref="TabLayout"/>, which knows nothing about
-    /// RimWorld and is covered by the test project.
-    /// </summary>
     public static class ResearchOrganizedLayout
     {
-        /// <summary>
-        /// Node Research (ferny.noderesearch) generates one of these per tech level - a node
-        /// with no in-game function beyond "advance to the next era", meant to read as that
-        /// era's last item regardless of what prerequisites it happens to carry. Matched by
-        /// name rather than a reference to that mod's assembly, so this works whether or not
-        /// it is installed.
-        /// </summary>
+        /// <summary>Node Research's per-era "advance to the next era" node, matched by name so no reference to that mod is needed.</summary>
         private const string EraCapstonePrefix = "BRM_Emergence_";
 
         private static readonly Dictionary<ResearchProjectDef, bool> capstoneCache =
             new Dictionary<ResearchProjectDef, bool>();
 
-        /// <summary>Blank columns between two era blocks on the combined tab when "Space Between Eras" is on.</summary>
         private const float EraGapColumns = 0.25f;
 
-        /// <summary>
-        /// A project's era block on the combined tab, lowest drawn first. Projects with no tech
-        /// level would otherwise sort before Animal, so they go last, the way the Miscellaneous
-        /// tab does.
-        /// </summary>
+        /// <summary>Lowest drawn first; projects with no tech level go last, as on the Miscellaneous tab.</summary>
         public static int EraBucket(ResearchProjectDef def)
         {
             return def.techLevel == TechLevel.Undefined ? int.MaxValue : (int)def.techLevel;
@@ -61,12 +41,7 @@ namespace ResearchOrganized
             return graph;
         }
 
-        /// <summary>
-        /// Whether the research window draws a line for this link. ListProjects walks
-        /// <see cref="ResearchProjectDef.prerequisites"/> and nothing else, so a hidden
-        /// prerequisite - or a virtual link, which is not on the def at all - orders the two
-        /// cards with nothing drawn between them.
-        /// </summary>
+        /// <summary>ListProjects draws only <see cref="ResearchProjectDef.prerequisites"/>, so hidden prerequisites and virtual links have no line.</summary>
         private static bool HasDrawnConnector(ResearchProjectDef def, ResearchProjectDef prereq)
         {
             return def.prerequisites != null && def.prerequisites.Contains(prereq);
@@ -89,11 +64,7 @@ namespace ResearchOrganized
             return capstoneCache[def] = isCapstone;
         }
 
-        /// <summary>
-        /// Node Research marks its foundation technologies with a "ResearchFoundationExtension"
-        /// mod extension. Matched by type name rather than a reference to that mod's assembly,
-        /// so this works whether or not it is installed.
-        /// </summary>
+        /// <summary>Node Research's ResearchFoundationExtension, matched by type name.</summary>
         private const string FoundationExtensionName = "ResearchFoundationExtension";
 
         private static readonly Dictionary<ResearchProjectDef, bool> foundationCache =
@@ -125,7 +96,7 @@ namespace ResearchOrganized
         private static readonly Dictionary<ResearchProjectDef, List<ResearchProjectDef>> cachedPrereqs =
             new Dictionary<ResearchProjectDef, List<ResearchProjectDef>>();
 
-        /// <summary>Projects sitting on a dependency cycle. Drawn with a red border.</summary>
+        /// <summary>Drawn with a red border.</summary>
         public static HashSet<ResearchProjectDef> cyclicNodes = new HashSet<ResearchProjectDef>();
 
         public static void ClearCaches()
@@ -136,19 +107,12 @@ namespace ResearchOrganized
             capstoneCache.Clear();
         }
 
-        /// <summary>
-        /// Lays out one tab. Only prerequisites between two projects on this same tab become
-        /// edges; a prerequisite living on another tab cannot constrain a position here.
-        ///
-        /// <paramref name="anchors"/> and <paramref name="anchorOrder"/> are found per tab, over
-        /// that tab's own links only, so a hub is recognized from what follows it here and
-        /// nothing on another tab can shift where it is placed.
-        /// </summary>
-        /// <param name="eraBuckets">Lays each tech level out as a block of its own, left to
-        /// right, with a gap between blocks when "Space Between Eras" is on - the single tab "Combine All Tabs" produces.</param>
+        /// <summary>Only prerequisites between two projects on this tab become edges, and anchors are found per tab, so nothing on another tab shifts placement here.</summary>
+        /// <param name="eraBuckets">Lays each tech level out as its own block, for the single tab "Combine All Tabs" produces.</param>
+        /// <param name="ignoreEras">Places every project by its prerequisites alone, as if all shared one tech level.</param>
         public static void ApplyLayout(List<ResearchProjectDef> tabNodes, string tabName,
             HashSet<ResearchProjectDef> anchors, Dictionary<ResearchProjectDef, int> anchorOrder,
-            HashSet<ResearchProjectDef> majorAnchors, bool eraBuckets = false)
+            HashSet<ResearchProjectDef> majorAnchors, bool eraBuckets = false, bool ignoreEras = false)
         {
             if (tabNodes == null || tabNodes.Count == 0) return;
 
@@ -164,13 +128,13 @@ namespace ResearchOrganized
 
             for (int i = 0; i < tabNodes.Count; i++)
             {
-                options.epoch[i] = (int)tabNodes[i].techLevel;
+                options.epoch[i] = ignoreEras ? 0 : (int)tabNodes[i].techLevel;
                 options.isAnchor[i] = anchors.Contains(tabNodes[i]);
                 options.isMajorAnchor[i] = majorAnchors.Contains(tabNodes[i]);
                 anchorOrder.TryGetValue(tabNodes[i], out options.anchorOrder[i]);
                 options.isFinale[i] = IsEraFinale(tabNodes[i]);
-                // A finale with no followers of its own simply goes last in its era.
-                options.isCapstone[i] = IsEraCapstone(tabNodes[i]) || (options.isFinale[i] && !options.isAnchor[i]);
+                // A finale with no followers of its own simply goes last in its era; emergence nodes mark an era's end, so with eras ignored they are placed like any other project.
+                options.isCapstone[i] = (!ignoreEras && IsEraCapstone(tabNodes[i])) || (options.isFinale[i] && !options.isAnchor[i]);
             }
             options.tieRank = BuildTieRank(tabNodes);
 
@@ -205,7 +169,6 @@ namespace ResearchOrganized
             if (writeLog) WriteLayoutLog(tabNodes, tabName, options, result);
         }
 
-        /// <summary>Writes the placement trace and every project's final column, row and hub type to the log.</summary>
         private static void WriteLayoutLog(List<ResearchProjectDef> tabNodes, string tabName, LayoutOptions options, LayoutResult result)
         {
             var settings = ResearchOrganizedMod.settings;
@@ -224,19 +187,14 @@ namespace ResearchOrganized
                 var def = tabNodes[i];
                 string hub = options.isFinale[i] && options.isAnchor[i] ? "finale" : options.isMajorAnchor[i] ? "major" : options.isAnchor[i] ? "minor" : options.isCapstone[i] ? "capstone" : "-";
                 var prereqs = new List<string>();
-                foreach (var pre in GetDirectPrereqs(def)) prereqs.Add(pre.defName + "(" + pre.techLevel + ")");
+                foreach (var pre in GetDirectPrereqs(def)) prereqs.Add(pre.defName + "(" + pre.techLevel + (HasDrawnConnector(def, pre) ? "" : ", hidden") + ")");
                 sb.AppendLine(string.Format("{0,3} {1,2} | {2} | {3} | {4} | {5} | {6} | {7}",
                     result.Layer[i], (int)System.Math.Round(result.Y[i] / options.yStep), def.defName, def.label, def.techLevel, hub, string.Join(", ", prereqs.ToArray()), (int)def.baseCost));
             }
             Log.Message(sb.ToString());
         }
 
-        /// <summary>
-        /// Tie-break for otherwise-equal placement choices, lowest first: cheapest project
-        /// first, since that is roughly the order a colony researches in and keeps the early
-        /// projects to the left where the eye starts. Ties settle on defName so a run does not
-        /// depend on def load order.
-        /// </summary>
+        /// <summary>Cheapest first, then defName, so a run does not depend on def load order.</summary>
         private static int[] BuildTieRank(List<ResearchProjectDef> tabNodes)
         {
             var order = new List<int>(tabNodes.Count);
@@ -274,11 +232,9 @@ namespace ResearchOrganized
                 options.maxNodesPerColumn = perTab.maxNodesPerColumn;
             }
 
-            // Column steps are set for vanilla's card width; widen them by however much wider the tab's widest card is drawn.
-            float extraWidth = 0f;
-            foreach (var project in tabNodes)
-                extraWidth = Math.Max(extraWidth, ResearchIconsCompat.CardWidth(project) - ResearchIconsCompat.VanillaCardWidth);
-            options.xStep += extraWidth / PixelsPerX;
+            // Steps are set for vanilla's 140 x 50 card; columns widen by however much wider the cards are drawn, and rows follow their height.
+            options.xStep += Math.Max(0f, CardMetrics.Width - CardMetrics.VanillaWidth) / PixelsPerX;
+            options.yStep *= CardMetrics.RowStepFactor;
 
             // Full screen fits more projects into each column when its tree is taller.
             int fullScreenRows = ResearchOrganizedMain.FullScreenRows(options.yStep);
@@ -304,11 +260,7 @@ namespace ResearchOrganized
                         $"Affected projects are outlined in red. This usually means a mod conflict or malformed XML.");
         }
 
-        /// <summary>
-        /// A project's prerequisites for layout purposes: its real ones, its hidden ones, and
-        /// any virtual links from config. Virtual links steer positioning only - they are not
-        /// added to the def, so they never affect what you actually have to research.
-        /// </summary>
+        /// <summary>Real, hidden and virtual prerequisites; virtual links are never added to the def.</summary>
         public static List<ResearchProjectDef> GetDirectPrereqs(ResearchProjectDef def)
         {
             List<ResearchProjectDef> cached;
