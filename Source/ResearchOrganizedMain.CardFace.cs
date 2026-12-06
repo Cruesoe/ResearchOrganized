@@ -23,12 +23,11 @@ namespace ResearchOrganized
         private static readonly CachedTexture TechprintTex = new CachedTexture("UI/Icons/Research/Techprint");
         private static readonly CachedTexture StudyTex = new CachedTexture("UI/Icons/Study");
         private static readonly Color BadgeBackground = new Color(0.08f, 0.08f, 0.09f, 0.85f);
-        private const float BadgeSize = 16f;
 
         // Card texts per project, rebuilt only when what they show changes. Lifetime: session.
         private static readonly Dictionary<ResearchProjectDef, CardText> cardTexts = new Dictionary<ResearchProjectDef, CardText>();
 
-        /// <summary>As Semi Random Research's cards: icon, title, techprint and study counts, and the cost column, or Research: Unified's symbols in its place; vanilla's label, cost row and knowledge strip are skipped.</summary>
+        /// <summary>As Semi Random Research's cards: icon (unless Project Icons is off), title, techprint and study counts, and the cost column, or Research: Unified's symbols in its place; vanilla's label, cost row and knowledge strip are skipped.</summary>
         private static void DrawCardContents(Rect rect, ResearchProjectDef project, Color textColor, Color lineColor)
         {
             bool repaint = Event.current.type == EventType.Repaint;
@@ -43,21 +42,28 @@ namespace ResearchOrganized
                 Text.Font = GameFont.Small;
                 Text.WordWrap = false;
 
-                float firstSeparatorX = rect.x + CardMetrics.InnerMargin + CardMetrics.IconSize + 2f * CardMetrics.InnerMargin;
+                bool showIcon = CardMetrics.ShowIcons;
                 var costRect = new Rect(rect.xMax - CardMetrics.InnerMargin - CardMetrics.CostColumnWidth, rect.y, CardMetrics.CostColumnWidth, rect.height);
                 float secondSeparatorX = costRect.x - CardMetrics.CostPadding - CardMetrics.SeparatorWidth;
-                Widgets.DrawLine(new Vector2(firstSeparatorX, rect.y), new Vector2(firstSeparatorX, rect.yMax), lineColor, CardMetrics.SeparatorWidth);
+                if (showIcon)
+                {
+                    float firstSeparatorX = rect.x + CardMetrics.IconColumnWidth;
+                    Widgets.DrawLine(new Vector2(firstSeparatorX, rect.y), new Vector2(firstSeparatorX, rect.yMax), lineColor, CardMetrics.SeparatorWidth);
+                }
                 Widgets.DrawLine(new Vector2(secondSeparatorX, rect.y), new Vector2(secondSeparatorX, rect.yMax), lineColor, CardMetrics.SeparatorWidth);
 
-                float nameX = firstSeparatorX + CardMetrics.SeparatorWidth + CardMetrics.NamePadding;
+                float nameX = rect.x + CardMetrics.NameOffset;
                 float right = secondSeparatorX - CardMetrics.ItemGap;
                 CardText texts = TextsFor(project);
 
                 if (!project.IsHidden)
                 {
                     GUI.color = Color.white;
-                    var iconRect = new Rect(rect.x + CardMetrics.InnerMargin, rect.y + (rect.height - CardMetrics.IconSize) / 2f, CardMetrics.IconSize, CardMetrics.IconSize);
-                    ProjectIcons.Draw(iconRect, project);
+                    if (showIcon)
+                    {
+                        var iconRect = new Rect(rect.x + CardMetrics.InnerMargin, rect.y + (rect.height - CardMetrics.IconSize) / 2f, CardMetrics.IconSize, CardMetrics.IconSize);
+                        ProjectIcons.Draw(iconRect, project);
+                    }
                     if (ModsConfig.AnomalyActive && project.knowledgeCategory != null) DrawKnowledgeBadge(rect, project.knowledgeCategory);
 
                     Text.Anchor = TextAnchor.MiddleLeft;
@@ -138,7 +144,7 @@ namespace ResearchOrganized
 
         private static void DrawKnowledgeBadge(Rect card, KnowledgeCategoryDef category)
         {
-            var badge = new Rect(card.x + 2f, card.yMax - BadgeSize - 2f, BadgeSize, BadgeSize);
+            var badge = new Rect(card.x + CardMetrics.BadgeInset, card.yMax - CardMetrics.BadgeSize - CardMetrics.BadgeInset, CardMetrics.BadgeSize, CardMetrics.BadgeSize);
             Widgets.DrawBoxSolid(badge, BadgeBackground);
             GUI.color = category.color;
             GUI.DrawTexture(badge.ContractedBy(1f), category.Tex, ScaleMode.ScaleToFit);

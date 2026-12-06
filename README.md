@@ -10,7 +10,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - **Combine Industrial** merges High and Late Industrial back into one Industrial tab.
 - **Hide Unavailable Projects** shows only finished projects and those you can start now; **Hide Future Tech Levels** hides unfinished projects above your colony's tech level.
 - A project is raised to the tech level of its prerequisites, so a follow-up never sits in an earlier era than what it needs. Its research cost changes to match.
-- Cards show the project's icon, its title and its cost. Every card is the same size, and long titles wrap onto a second line.
+- Cards show the project's icon, its title and its cost; turn off **Project Icons** for narrower cards without the icon. Every card is the same size, and long titles wrap onto a second line.
 - Cards are tinted by tech level, with configurable colors that can also be turned off.
 - The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
 - Tab tooltips show completed projects and research points, and the counts can be shown on the tabs too.
@@ -26,7 +26,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - With Save Our Ship 2, its Ship and Archotech tabs keep their own projects.
 - Semi Random Research's button and the settings gear sit side by side.
 - With Research: Unified, each project's level symbols show in place of its cost.
-- An Anomaly knowledge project's category shows as a badge on its icon.
+- An Anomaly knowledge project's category shows as a badge in the card's corner.
 - With UI Rethemed - Core, the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box.
 
 ## Discord
