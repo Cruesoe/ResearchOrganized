@@ -22,3 +22,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - With VFE Tribals, its Basics tab takes the Primitive projects.
 - With Save Our Ship 2, its Ship and Archotech tabs keep their own projects.
 - Semi Random Research's button and the settings gear sit side by side; Research Icons works alongside, with columns widened to fit its wider cards.
+
+## Discord
+
+Questions, bug reports and suggestions are welcome on [Discord](https://discord.gg/3Sfwq5C7np).
