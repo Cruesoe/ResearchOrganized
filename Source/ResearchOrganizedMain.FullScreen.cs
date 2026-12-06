@@ -28,7 +28,10 @@ namespace ResearchOrganized
         /// <summary>0 for the normal layout.</summary>
         private static float layoutTreeHeight;
 
-        private static float WantedLayoutTreeHeight => ResearchOrganizedMod.settings.fullScreenResearch ? measuredTreeHeight : 0f;
+        private static float WantedLayoutTreeHeight =>
+            !ResearchOrganizedMod.settings.fullScreenResearch ? 0f
+            : measuredTreeHeight > 0f || !exportLayout ? measuredTreeHeight
+            : ResearchOrganizedMod.settings.fullScreenTreeHeight;
 
         private static int RowsFor(float treeHeight, float yStep) =>
             treeHeight <= 0f ? 0 : Mathf.FloorToInt((treeHeight - CardMetrics.Height) / (yStep * PixelsPerY)) + 1;
@@ -112,6 +115,12 @@ namespace ResearchOrganized
             Rect tabRect = rightOutRect;
             tabRect.xMax = maxTabX;
             measuredTreeHeight = rightOutRect.height - TabDrawer.GetOverflowTabHeight(tabRect, measureTabs, 100f, 200f) - TreeViewPadding;
+            var settings = ResearchOrganizedMod.settings;
+            if (Mathf.Abs(measuredTreeHeight - settings.fullScreenTreeHeight) > 0.5f)
+            {
+                settings.fullScreenTreeHeight = measuredTreeHeight;
+                settings.Write();
+            }
         }
     }
 }
