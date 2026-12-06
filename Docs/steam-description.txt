@@ -35,3 +35,6 @@ Safe to add to or remove from an existing save.
 
 [h2]Credits[/h2]
 Inspired by [b]Leo39994[/b] (Clean Research Sort), [b]Aelanna[/b] (Research Tab Colours), [b]Mlie[/b] (Organized Research Tab [Continued]) and [b]Laz[/b] (Organized Research Tab). Thanks to [b]Ferny[/b] (Progression mod pack) and [b]LordBeef[/b] (Path of the Muffalo) for their mod packs, which were invaluable during testing, and to the wider RimWorld modding community.
+
+[h2]Discord[/h2]
+Questions, bug reports and suggestions are welcome on [url=https://discord.gg/3Sfwq5C7np]Discord[/url].
