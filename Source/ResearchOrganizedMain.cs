@@ -219,6 +219,7 @@ namespace ResearchOrganized
 
                 // The research window keeps its own tab strip and current tab, which must follow; no-op outside a game.
                 RefreshOpenResearchWindow();
+                ExportLayoutPass();
             }
             catch (Exception ex) { Log.Error($"[Research: Organized] Master Organizer Error: {ex}"); }
         }
@@ -237,6 +238,7 @@ namespace ResearchOrganized
             InvalidateTabStats();
             ClearCardCaches();
             ResearchOrganizedLayout.ClearCaches();
+            ClearExport();
         }
 
         private static void LoadConfigs()

@@ -96,7 +96,7 @@ namespace ResearchOrganized
                 resizedThisFrame = true;
                 windowSetInitialSizeMethod?.Invoke(__instance, null);
             }
-            else if (EffectiveRows(WantedLayoutTreeHeight) != EffectiveRows(layoutTreeHeight))
+            else if (EffectiveRows(WantedLayoutTreeHeight) != EffectiveRows(layoutTreeHeight) || ExportNeedsFullScreenPass)
             {
                 OrganizeTabsAndLayout();
             }

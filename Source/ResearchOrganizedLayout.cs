@@ -165,6 +165,13 @@ namespace ResearchOrganized
                 tabNodes[i].researchViewY = result.Y[i];
             }
 
+            if (ResearchOrganizedMain.ExportingLayout)
+            {
+                ResearchOrganizedMain.RecordExportTab(tabName, tabNodes.Count, options.xStep, options.yStep, options.maxNodesPerColumn);
+                for (int i = 0; i < tabNodes.Count; i++)
+                    ResearchOrganizedMain.RecordExportPlacement(tabNodes[i], result.Layer[i], (int)Math.Round(result.Y[i] / options.yStep), HubKind(options, i));
+            }
+
             ReportCycles(tabNodes, tabName, result);
             if (writeLog) WriteLayoutLog(tabNodes, tabName, options, result);
         }
@@ -185,7 +192,7 @@ namespace ResearchOrganized
             foreach (int i in order)
             {
                 var def = tabNodes[i];
-                string hub = options.isFinale[i] && options.isAnchor[i] ? "finale" : options.isMajorAnchor[i] ? "major" : options.isAnchor[i] ? "minor" : options.isCapstone[i] ? "capstone" : "-";
+                string hub = HubKind(options, i) ?? "-";
                 var prereqs = new List<string>();
                 foreach (var pre in GetDirectPrereqs(def)) prereqs.Add(pre.defName + "(" + pre.techLevel + (HasDrawnConnector(def, pre) ? "" : ", hidden") + ")");
                 sb.AppendLine(string.Format("{0,3} {1,2} | {2} | {3} | {4} | {5} | {6} | {7}",
@@ -193,6 +200,9 @@ namespace ResearchOrganized
             }
             Log.Message(sb.ToString());
         }
+
+        private static string HubKind(LayoutOptions options, int i) =>
+            options.isFinale[i] && options.isAnchor[i] ? "finale" : options.isMajorAnchor[i] ? "major" : options.isAnchor[i] ? "minor" : options.isCapstone[i] ? "capstone" : null;
 
         /// <summary>Cheapest first, then defName, so a run does not depend on def load order.</summary>
         private static int[] BuildTieRank(List<ResearchProjectDef> tabNodes)
