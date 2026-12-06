@@ -11,6 +11,6 @@
   <ItemGroup>
     <!-- Linked rather than referenced: the mod assembly references RimWorld and Unity, which can't load in a console host. -->
     <Compile Include="..\Source\Layout\*.cs" LinkBase="Layout" />
-    <None Include="..\Tools\research-graph.txt" Link="Fixtures\research-graph.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\research-graph.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
