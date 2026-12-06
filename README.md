@@ -28,3 +28,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - With Research: Unified, each project's level symbols show in place of its cost.
 - An Anomaly knowledge project's category shows as a badge on its icon.
 - With UI Rethemed - Core, the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box.
+
+## Discord
+
+Questions, bug reports and suggestions are welcome on [Discord](https://discord.gg/3Sfwq5C7np).
