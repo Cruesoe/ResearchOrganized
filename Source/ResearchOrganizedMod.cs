@@ -29,6 +29,7 @@ namespace ResearchOrganized
         private int appliedMinorAnchorThreshold;
         private int appliedMajorAnchorThreshold;
         private bool appliedWriteLayoutLog;
+        private bool appliedShowProjectIcons;
 
         private string minorThresholdBuffer;
         private string majorThresholdBuffer;
@@ -46,6 +47,7 @@ namespace ResearchOrganized
             appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
             appliedWriteLayoutLog = settings.writeLayoutLog;
+            appliedShowProjectIcons = settings.showProjectIcons;
             minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
             majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
         }
@@ -60,6 +62,7 @@ namespace ResearchOrganized
                                  || settings.separateEras != appliedSeparateEras
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
+                                 || settings.showProjectIcons != appliedShowProjectIcons
                                  || (settings.writeLayoutLog && !appliedWriteLayoutLog);
 
             base.WriteSettings();
@@ -74,6 +77,7 @@ namespace ResearchOrganized
                 appliedSeparateEras = settings.separateEras;
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
+                appliedShowProjectIcons = settings.showProjectIcons;
                 ResearchOrganizedMain.OrganizeTabsAndLayout();
             }
             appliedWriteLayoutLog = settings.writeLayoutLog;
@@ -123,6 +127,7 @@ namespace ResearchOrganized
         {
             SectionHeader(listing, "ResearchOrganized_SectionResearchWindow");
             Checkbox(listing, "ResearchOrganized_FullScreen", "ResearchOrganized_FullScreenTip", ref settings.fullScreenResearch);
+            Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons);
             Checkbox(listing, "ResearchOrganized_HideUnavailable", "ResearchOrganized_HideUnavailableTip", ref settings.hideUnavailableProjects);
             Checkbox(listing, "ResearchOrganized_HideFutureTechLevels", "ResearchOrganized_HideFutureTechLevelsTip", ref settings.hideFutureTechLevels);
             Checkbox(listing, "ResearchOrganized_ShowTabCounts", "ResearchOrganized_ShowTabCountsTip", ref settings.showTabProjectCounts);

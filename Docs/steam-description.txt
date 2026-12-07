@@ -19,6 +19,7 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 
 [h2]Settings[/h2]
 [list]
+[*][b]Project Icons[/b]: shows an icon of what each project unlocks on its card. Turn off for narrower, more compact cards. On by default.
 [*][b]Hide Unavailable Projects[/b]: shows only finished projects and those you can start now. Off by default.
 [*][b]Hide Future Tech Levels[/b]: hides unfinished projects above your colony's tech level. Off by default.
 [*][b]Full Screen Research Window[/b]: makes the research window as tall as the screen and fits as many projects into each column as that allows. A button beside the gear in the research window toggles it too. Off by default.
@@ -34,7 +35,7 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 [h2]Compatibility[/h2]
 Works with [b]Node Research[/b] (foundation technologies get a gold corner mark, and you can switch freely between its node view and these tabs), [b]Semi Random Research Pfork Continued[/b] (its button and the settings gear sit side by side), [b]Research: Unified[/b] (each project's level symbols show in place of its cost), [b]UI Rethemed - Core[/b] (the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box), [b]Save Our Ship 2[/b] (its Ship and Archotech tabs keep their projects), and [b]ProgressionLESS[/b] and [b]VFE Tribals[/b] (their research lands in the right tabs).
 Tested with Ferny's Progression mod pack and Path of the Muffalo (as long as you remove the conflicts!).
-An Anomaly knowledge project's category shows as a badge on its icon.
+An Anomaly knowledge project's category shows as a badge in the card's corner.
 Not compatible with other research tab organizers, because they control the same system, or with [b]Research Icons[/b], because the cards have their own icons.
 Safe to add to an existing save. Removing it from a save logs one harmless "Could not find class" error for its saved research speed.
 

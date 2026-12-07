@@ -15,6 +15,8 @@
   <ResearchOrganized_HideFutureTechLevelsTip>Hides unfinished projects above your colony's tech level. Your tech level comes from your starting faction, and rises as Node Research's emergence projects are completed.</ResearchOrganized_HideFutureTechLevelsTip>
   <ResearchOrganized_FullScreen>Full Screen Research Window</ResearchOrganized_FullScreen>
   <ResearchOrganized_FullScreenTip>Makes the research window as tall as the screen allows and fits as many projects into each column as that height holds. The button beside the settings gear in the research window toggles this too.</ResearchOrganized_FullScreenTip>
+  <ResearchOrganized_ShowProjectIcons>Project Icons</ResearchOrganized_ShowProjectIcons>
+  <ResearchOrganized_ShowProjectIconsTip>Shows an icon of what each project unlocks on its research card. Turn off for narrower, more compact cards.</ResearchOrganized_ShowProjectIconsTip>
   <ResearchOrganized_ShowTabCounts>Show Tab Project Counts</ResearchOrganized_ShowTabCounts>
   <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project totals, and research point totals unless Research: Unified is active.</ResearchOrganized_ShowTabCountsTip>
   <ResearchOrganized_SuppressEmergenceLines>Suppress Emergence Lines</ResearchOrganized_SuppressEmergenceLines>

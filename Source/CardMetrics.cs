@@ -20,6 +20,14 @@ namespace ResearchOrganized
         public const float CostPadding = 4f;
         public const float ItemGap = 8f;
         public const float RequirementIconSize = 16f;
+        public const float BadgeInset = 2f;
+        public const float BadgeSize = 16f;
+
+        /// <summary>The Project Icons setting as of the last measure, so drawing matches the measured width.</summary>
+        public static bool ShowIcons { get; private set; } = true;
+
+        /// <summary>Without icons, the Anomaly knowledge badge keeps the card's bottom-left corner clear of the title.</summary>
+        private static bool BadgeGutter { get; set; }
 
         /// <summary>Card width; vanilla's until the first measure.</summary>
         public static float Width { get; private set; } = VanillaWidth;
@@ -31,7 +39,13 @@ namespace ResearchOrganized
         /// <summary>Vanilla's row pitch is the card plus a 13 px gap; the shorter card keeps the gap.</summary>
         public static float RowStepFactor => (Height + RowGap) / (VanillaHeight + RowGap);
 
-        public static float NameOffset => InnerMargin + IconSize + 2f * InnerMargin + SeparatorWidth + NamePadding;
+        /// <summary>Left edge of the card to the icon column's separator.</summary>
+        public static float IconColumnWidth => InnerMargin + IconSize + 2f * InnerMargin;
+
+        public static float NameOffset =>
+            ShowIcons ? IconColumnWidth + SeparatorWidth + NamePadding
+            : BadgeGutter ? BadgeInset + BadgeSize + InnerMargin
+            : NamePadding;
 
         /// <summary>Shared by the title and its counts; titles wrap onto a second line, and it widens only until every title fits in two.</summary>
         public const float TextAreaWidth = 100f;
@@ -41,6 +55,8 @@ namespace ResearchOrganized
 
         public static void Measure()
         {
+            ShowIcons = ResearchOrganizedMod.settings.showProjectIcons;
+            BadgeGutter = ModsConfig.AnomalyActive;
             GameFont font = Text.Font;
             bool wrap = Text.WordWrap;
             try
