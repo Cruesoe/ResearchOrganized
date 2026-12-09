@@ -59,6 +59,10 @@
   <ResearchOrganized_WriteLayoutLog>Write Layout Log</ResearchOrganized_WriteLayoutLog>
   <ResearchOrganized_WriteLayoutLogTip>Writes every project's column, row and hub type, and each hub's placement decisions, to Player.log whenever the layout is built.</ResearchOrganized_WriteLayoutLogTip>
   <ResearchOrganized_ResetDefaults>Reset to Defaults</ResearchOrganized_ResetDefaults>
+  <ResearchOrganized_ResetDefaultsTip>Puts every Research: Organized setting back to its default.</ResearchOrganized_ResetDefaultsTip>
+  <ResearchOrganized_ResetDefaultsConfirm>Put every Research: Organized setting back to its default?</ResearchOrganized_ResetDefaultsConfirm>
+  <ResearchOrganized_MinorAnchorName>Follow-ups for a minor hub</ResearchOrganized_MinorAnchorName>
+  <ResearchOrganized_MajorAnchorName>Follow-ups for a major hub</ResearchOrganized_MajorAnchorName>
   <ResearchOrganized_ResearchQueue>Research Queue</ResearchOrganized_ResearchQueue>
   <ResearchOrganized_ResearchQueueTip>Shift-click a project, or use Add to Queue, to queue it along with any unfinished projects it needs. Queued cards show their place in the queue, and the next one starts when research finishes. Turning this off keeps the queue saved but stops it.</ResearchOrganized_ResearchQueueTip>
   <ResearchOrganized_ResearchQueueSemiRandomTip>Not available while Semi Random Research picks projects.</ResearchOrganized_ResearchQueueSemiRandomTip>
