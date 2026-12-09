@@ -250,6 +250,10 @@ namespace ResearchOrganized
             int fullScreenRows = ResearchOrganizedMain.FullScreenRows(options.yStep);
             if (options.maxNodesPerColumn > 0 && fullScreenRows > options.maxNodesPerColumn) options.maxNodesPerColumn = fullScreenRows;
 
+            // Outside full screen no column is taller than the screen allows.
+            int windowRows = ResearchOrganizedMain.WindowRows(options.yStep);
+            if (windowRows > 0 && (options.maxNodesPerColumn <= 0 || options.maxNodesPerColumn > windowRows)) options.maxNodesPerColumn = windowRows;
+
             return options;
         }
 

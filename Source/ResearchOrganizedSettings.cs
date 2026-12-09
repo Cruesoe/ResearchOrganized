@@ -22,7 +22,7 @@ namespace ResearchOrganized
         public bool showProjectIcons = true;
         public bool classicCards = false;
         public bool researchQueue = true;
-        // Last tree height measured in full screen; read only by the layout export launch option.
+        // Tallest tree that fits on screen, last measured: caps columns outside full screen until the window has drawn, and feeds the layout export.
         public float fullScreenTreeHeight = 0f;
 
         public Color colorUndefined = new Color(0.60f, 0.60f, 0.60f);
