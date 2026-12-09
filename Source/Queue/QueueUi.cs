@@ -93,7 +93,7 @@ namespace ResearchOrganized.Queue
             if (!queued && !ResearchQueue.CanQueue(project)) return;
             var button = new Rect(startButRect.x, startButRect.yMax - QueueButtonHeight, startButRect.width, QueueButtonHeight);
             startButRect.height -= QueueButtonHeight + ButtonGap;
-            if (Widgets.ButtonText(button, TranslationCache.Get(queued ? "ResearchOrganized_QueueRemove" : "ResearchOrganized_QueueAdd")))
+            if (ResearchOrganizedMain.ThemedButtonText(button, TranslationCache.Get(queued ? "ResearchOrganized_QueueRemove" : "ResearchOrganized_QueueAdd")))
                 queue.Toggle(project);
             TooltipHandler.TipRegion(button, TranslationCache.Get("ResearchOrganized_QueueButtonTip"));
         }

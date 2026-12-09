@@ -153,7 +153,8 @@ namespace ResearchOrganized
 
             var drawStartButtonMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawStartButton");
             if (drawStartButtonMethod != null)
-                harmony.Patch(drawStartButtonMethod, prefix: new HarmonyMethod(typeof(Queue.QueueUi), nameof(Queue.QueueUi.StartButtonPrefix)));
+                harmony.Patch(drawStartButtonMethod, prefix: new HarmonyMethod(typeof(Queue.QueueUi), nameof(Queue.QueueUi.StartButtonPrefix)),
+                    transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(StartButtonTranspiler)));
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.SetCurrentProject)),
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectStarted)));
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.FinishProject)),
