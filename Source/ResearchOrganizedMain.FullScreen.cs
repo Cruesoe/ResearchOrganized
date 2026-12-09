@@ -45,8 +45,15 @@ namespace ResearchOrganized
         /// <summary>0 outside full screen.</summary>
         public static int FullScreenRows(float yStep) => RowsFor(layoutTreeHeight, yStep);
 
-        /// <summary>Outside full screen, the rows that fit on screen, so no column runs past the bottom of the window; 0 in full screen or before the first measure.</summary>
-        public static int WindowRows(float yStep) => layoutFullScreen ? 0 : RowsFor(layoutFitHeight, yStep);
+        /// <summary>Outside full screen, the windowed column cap or the rows that fit on screen, whichever is fewer; 0 in full screen or when neither is known.</summary>
+        public static int WindowRows(float yStep)
+        {
+            if (layoutFullScreen) return 0;
+            int fit = RowsFor(layoutFitHeight, yStep);
+            int cap = GlobalWindowMaxNodesPerColumn;
+            if (cap <= 0) return fit;
+            return fit <= 0 ? cap : Mathf.Min(fit, cap);
+        }
 
         private static void CaptureLayoutTreeHeight()
         {

@@ -32,6 +32,7 @@ namespace ResearchOrganized
         public static float GlobalXStep = 1f;
         public static float GlobalYStep = 0.63f;
         public static int GlobalMaxNodesPerColumn = 12;
+        public static int GlobalWindowMaxNodesPerColumn = -1;
 
         static ResearchOrganizedMain()
         {
@@ -280,6 +281,7 @@ namespace ResearchOrganized
                     if (config.xStep > 0) GlobalXStep = config.xStep;
                     if (config.yStep > 0) GlobalYStep = config.yStep;
                     if (config.maxNodesPerColumn > 0) GlobalMaxNodesPerColumn = config.maxNodesPerColumn;
+                    if (config.windowMaxNodesPerColumn > 0) GlobalWindowMaxNodesPerColumn = config.windowMaxNodesPerColumn;
                 }
                 ProcessLinks(config.virtualLinks, true);
                 ProcessLinks(config.visibleLinks, false);
