@@ -30,6 +30,8 @@ namespace ResearchOrganized
         private int appliedMajorAnchorThreshold;
         private bool appliedWriteLayoutLog;
         private bool appliedShowProjectIcons;
+        private bool appliedClassicCards;
+        private bool appliedResearchQueue;
 
         private string minorThresholdBuffer;
         private string majorThresholdBuffer;
@@ -48,6 +50,8 @@ namespace ResearchOrganized
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
             appliedWriteLayoutLog = settings.writeLayoutLog;
             appliedShowProjectIcons = settings.showProjectIcons;
+            appliedClassicCards = settings.classicCards;
+            appliedResearchQueue = settings.researchQueue;
             minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
             majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
         }
@@ -63,6 +67,8 @@ namespace ResearchOrganized
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
                                  || settings.showProjectIcons != appliedShowProjectIcons
+                                 || settings.classicCards != appliedClassicCards
+                                 || settings.researchQueue != appliedResearchQueue
                                  || (settings.writeLayoutLog && !appliedWriteLayoutLog);
 
             base.WriteSettings();
@@ -78,6 +84,8 @@ namespace ResearchOrganized
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
                 appliedShowProjectIcons = settings.showProjectIcons;
+                appliedClassicCards = settings.classicCards;
+                appliedResearchQueue = settings.researchQueue;
                 ResearchOrganizedMain.OrganizeTabsAndLayout();
             }
             appliedWriteLayoutLog = settings.writeLayoutLog;
@@ -127,7 +135,11 @@ namespace ResearchOrganized
         {
             SectionHeader(listing, "ResearchOrganized_SectionResearchWindow");
             Checkbox(listing, "ResearchOrganized_FullScreen", "ResearchOrganized_FullScreenTip", ref settings.fullScreenResearch);
-            Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons);
+            Checkbox(listing, "ResearchOrganized_ResearchQueue", "ResearchOrganized_ResearchQueueTip", ref settings.researchQueue, 0f,
+                ResearchOrganizedMain.SemiRandomResearchActive, "ResearchOrganized_ResearchQueueSemiRandomTip");
+            Checkbox(listing, "ResearchOrganized_ClassicCards", "ResearchOrganized_ClassicCardsTip", ref settings.classicCards);
+            Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons, SubOptionIndent,
+                settings.classicCards, "ResearchOrganized_RequiresNewCards");
             Checkbox(listing, "ResearchOrganized_HideUnavailable", "ResearchOrganized_HideUnavailableTip", ref settings.hideUnavailableProjects);
             Checkbox(listing, "ResearchOrganized_HideFutureTechLevels", "ResearchOrganized_HideFutureTechLevelsTip", ref settings.hideFutureTechLevels);
             Checkbox(listing, "ResearchOrganized_ShowTabCounts", "ResearchOrganized_ShowTabCountsTip", ref settings.showTabProjectCounts);

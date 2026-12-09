@@ -59,5 +59,16 @@
   <ResearchOrganized_WriteLayoutLog>Write Layout Log</ResearchOrganized_WriteLayoutLog>
   <ResearchOrganized_WriteLayoutLogTip>Writes every project's column, row and hub type, and each hub's placement decisions, to Player.log whenever the layout is built.</ResearchOrganized_WriteLayoutLogTip>
   <ResearchOrganized_ResetDefaults>Reset to Defaults</ResearchOrganized_ResetDefaults>
+  <ResearchOrganized_ResearchQueue>Research Queue</ResearchOrganized_ResearchQueue>
+  <ResearchOrganized_ResearchQueueTip>Shift-click a project, or use Add to Queue, to queue it along with any unfinished projects it needs. Queued cards show their place in the queue, and the next one starts when research finishes. Turning this off keeps the queue saved but stops it.</ResearchOrganized_ResearchQueueTip>
+  <ResearchOrganized_ResearchQueueSemiRandomTip>Not available while Semi Random Research picks projects.</ResearchOrganized_ResearchQueueSemiRandomTip>
+  <ResearchOrganized_ClassicCards>Classic Cards</ResearchOrganized_ClassicCards>
+  <ResearchOrganized_ClassicCardsTip>Uses the game's own research cards, with the tabs, layout and colors kept.</ResearchOrganized_ClassicCardsTip>
+  <ResearchOrganized_RequiresNewCards>Not used while Classic Cards is on.</ResearchOrganized_RequiresNewCards>
+  <ResearchOrganized_QueueAdd>Add to Queue</ResearchOrganized_QueueAdd>
+  <ResearchOrganized_QueueRemove>Remove from Queue</ResearchOrganized_QueueRemove>
+  <ResearchOrganized_QueueButtonTip>Queues the project after any unfinished projects it needs. Removing it also removes the queued projects that need it. Shift-click a card to do the same.</ResearchOrganized_QueueButtonTip>
+  <ResearchOrganized_QueueCardTip>Shift-click to add to or remove from the research queue.</ResearchOrganized_QueueCardTip>
+  <ResearchOrganized_QueueStuck>The research queue has stopped: {0} can't start yet ({1}).</ResearchOrganized_QueueStuck>
 
 </LanguageData>

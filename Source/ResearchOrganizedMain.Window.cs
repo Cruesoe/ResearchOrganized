@@ -35,7 +35,7 @@ namespace ResearchOrganized
             return field == null ? null : AccessTools.FieldRefAccess<MainTabWindow_Research, ResearchProjectDef>(field);
         }
 
-        private static ResearchProjectDef SelectedProject(MainTabWindow_Research window) =>
+        internal static ResearchProjectDef SelectedProject(MainTabWindow_Research window) =>
             researchWindowSelectedProjectRef == null || window == null ? null : researchWindowSelectedProjectRef(window);
 
         private static System.Collections.IList TabRecords(MainTabWindow_Research window)
@@ -109,6 +109,7 @@ namespace ResearchOrganized
             return texture;
         }
         private static bool semiRandomResearchActive;
+        internal static bool SemiRandomResearchActive => semiRandomResearchActive;
 
         /// <summary>Disarms vanilla's scroll to the current project on every open but the first in each game.</summary>
         public static void KeepScrollOnReopen(MainTabWindow_Research __instance)

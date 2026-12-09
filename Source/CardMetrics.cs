@@ -12,7 +12,7 @@ namespace ResearchOrganized
         public const float VanillaHeight = 50f;
         private const float RowGap = 13f;
 
-        public const float Height = 48f;
+        private const float NewHeight = 48f;
         public const float InnerMargin = 4f;
         public const float IconSize = 32f;
         public const float NamePadding = 12f;
@@ -23,10 +23,15 @@ namespace ResearchOrganized
         public const float BadgeInset = 2f;
         public const float BadgeSize = 16f;
 
+        /// <summary>The Classic Cards setting as of the last measure: vanilla's card size, label and bottom row.</summary>
+        public static bool Classic { get; private set; }
+
+        public static float Height => Classic ? VanillaHeight : NewHeight;
+
         /// <summary>The Project Icons setting as of the last measure, so drawing matches the measured width.</summary>
         public static bool ShowIcons { get; private set; } = true;
 
-        /// <summary>Without icons, the Anomaly knowledge badge keeps the card's bottom-left corner clear of the title.</summary>
+        /// <summary>Without icons, the Anomaly knowledge badge and the queue badge keep the card's bottom-left corner clear of the title.</summary>
         private static bool BadgeGutter { get; set; }
 
         /// <summary>Card width; vanilla's until the first measure.</summary>
@@ -55,8 +60,14 @@ namespace ResearchOrganized
 
         public static void Measure()
         {
+            Classic = ResearchOrganizedMod.settings.classicCards;
             ShowIcons = ResearchOrganizedMod.settings.showProjectIcons;
-            BadgeGutter = ModsConfig.AnomalyActive;
+            BadgeGutter = ModsConfig.AnomalyActive || ResearchOrganizedMod.settings.researchQueue;
+            if (Classic)
+            {
+                Width = VanillaWidth;
+                return;
+            }
             GameFont font = Text.Font;
             bool wrap = Text.WordWrap;
             try

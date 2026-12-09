@@ -155,6 +155,7 @@ namespace ResearchOrganized
         {
             if (ModsConfig.AnomalyActive && __instance.knowledgeCategory != null)
                 __result += "\n" + "KnowledgeCategory".Translate() + ": " + __instance.knowledgeCategory.LabelCap;
+            Queue.QueueUi.AppendCardTip(__instance, ref __result);
         }
     }
 }

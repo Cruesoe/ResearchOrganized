@@ -107,6 +107,7 @@ namespace ResearchOrganized
                 .Append(",\"hideFutureTechLevels\":").Append(Bool(settings.hideFutureTechLevels))
                 .Append(",\"fullScreenResearch\":").Append(Bool(settings.fullScreenResearch))
                 .Append(",\"showProjectIcons\":").Append(Bool(settings.showProjectIcons))
+                .Append(",\"classicCards\":").Append(Bool(settings.classicCards))
                 .Append('}')
                 .Append(",\"tabs\":[").Append(string.Join(",", exportTabs)).Append(']')
                 .Append(",\"projects\":[");

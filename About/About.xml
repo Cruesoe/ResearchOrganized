@@ -24,7 +24,8 @@ Research window
 - Hide Future Tech Levels hides unfinished projects above your colony's tech level.
 - The window remembers where you scrolled, and a gear in it opens the mod settings.
 - Trees taller than the window scroll up and down with Shift and the mouse wheel or the scrollbar, and dragging empty space moves the tree in any direction.
-- Cards show the project's icon, its title and its cost. Turn off Project Icons for narrower cards without the icon. Every card is the same size, and long titles wrap onto a second line.
+- Cards show the project's icon, its title and its cost. Turn off Project Icons for narrower cards without the icon. Every card is the same size, and long titles wrap onto a second line. Classic Cards brings back the game's own cards, with the tabs, layout and colors kept.
+- Research Queue: shift-click a project, or use Add to Queue, to queue it along with any unfinished projects it needs. Queued cards show their place in the queue, the next project starts as soon as research finishes, and a message says why if the queue stops.
 - Cards are tinted by tech level, with configurable colors that can also be turned off.
 - The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
 
@@ -37,6 +38,7 @@ Compatibility
 - Research: Unified: each project's level symbols show in place of its cost.
 - Anomaly: a knowledge project's category shows as a badge in the card's corner.
 - Not compatible with Research Icons: the cards have their own icons.
+- Not compatible with other research queues (Research Queue by kathanon or by Cruesoe): it has its own.
 - UI Rethemed - Core: the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box.</description>
   <supportedVersions>
     <li>1.6</li>
@@ -59,6 +61,8 @@ Compatibility
     <li>GonDragon.TTPF</li>
     <li>cruesoe.eotrtechtree</li>
     <li>sk.researchicons</li>
+    <li>kathanon.ResearchQueue</li>
+    <li>cruesoe.researchqueue</li>
   </incompatibleWith>
   <loadAfter>
     <li>LazyFridayStudio.UIRethemed.Core</li>

@@ -20,6 +20,8 @@ namespace ResearchOrganized
         public bool hideFutureTechLevels = false;
         public bool fullScreenResearch = false;
         public bool showProjectIcons = true;
+        public bool classicCards = false;
+        public bool researchQueue = true;
         // Last tree height measured in full screen; read only by the layout export launch option.
         public float fullScreenTreeHeight = 0f;
 
@@ -51,6 +53,8 @@ namespace ResearchOrganized
             Scribe_Values.Look(ref hideFutureTechLevels, "hideFutureTechLevels", false);
             Scribe_Values.Look(ref fullScreenResearch, "fullScreenResearch", false);
             Scribe_Values.Look(ref showProjectIcons, "showProjectIcons", true);
+            Scribe_Values.Look(ref classicCards, "classicCards", false);
+            Scribe_Values.Look(ref researchQueue, "researchQueue", true);
             Scribe_Values.Look(ref fullScreenTreeHeight, "fullScreenTreeHeight", 0f);
             Scribe_Values.Look(ref colorUndefined, "colorUndefined", new Color(0.60f, 0.60f, 0.60f));
             Scribe_Values.Look(ref colorAnimal, "colorAnimal", new Color(0.45f, 0.33f, 0.24f));
@@ -80,6 +84,8 @@ namespace ResearchOrganized
             hideFutureTechLevels = defaults.hideFutureTechLevels;
             fullScreenResearch = defaults.fullScreenResearch;
             showProjectIcons = defaults.showProjectIcons;
+            classicCards = defaults.classicCards;
+            researchQueue = defaults.researchQueue;
             colorUndefined = defaults.colorUndefined;
             colorAnimal = defaults.colorAnimal;
             colorNeolithic = defaults.colorNeolithic;

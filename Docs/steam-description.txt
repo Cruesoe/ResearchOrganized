@@ -15,10 +15,13 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 [*]The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
 [*]Trees taller than the window scroll up and down with Shift and the mouse wheel or the scrollbar, and dragging empty space moves the tree in any direction.
 [*]Schematics can teach technologies from every era tab.
+[*][b]Research queue[/b]: shift-click a technology, or use Add to Queue, to queue it along with any unfinished technologies it needs. Queued cards show their place in the queue, the next one starts as soon as research finishes, and a message says why if the queue stops.
 [/list]
 
 [h2]Settings[/h2]
 [list]
+[*][b]Research Queue[/b]: the queue above. On by default; not available with Semi Random Research, which picks projects itself.
+[*][b]Classic Cards[/b]: uses the game's own research cards, with the tabs, layout and colors kept. Off by default.
 [*][b]Project Icons[/b]: shows an icon of what each project unlocks on its card. Turn off for narrower, more compact cards. On by default.
 [*][b]Hide Unavailable Projects[/b]: shows only finished projects and those you can start now. Off by default.
 [*][b]Hide Future Tech Levels[/b]: hides unfinished projects above your colony's tech level. Off by default.
@@ -36,8 +39,8 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 Works with [b]Node Research[/b] (foundation technologies get a gold corner mark, and you can switch freely between its node view and these tabs), [b]Semi Random Research Pfork Continued[/b] (its button and the settings gear sit side by side), [b]Research: Unified[/b] (each project's level symbols show in place of its cost), [b]UI Rethemed - Core[/b] (the research window gets Core's title bar, with the settings button on it, Core-style project cards and a Core-style active project box), [b]Save Our Ship 2[/b] (its Ship and Archotech tabs keep their projects), and [b]ProgressionLESS[/b] and [b]VFE Tribals[/b] (their research lands in the right tabs).
 Tested with Ferny's Progression mod pack and Path of the Muffalo (as long as you remove the conflicts!).
 An Anomaly knowledge project's category shows as a badge in the card's corner.
-Not compatible with other research tab organizers, because they control the same system, or with [b]Research Icons[/b], because the cards have their own icons.
-Safe to add to an existing save. Removing it from a save logs one harmless "Could not find class" error for its saved research speed.
+Not compatible with other research tab organizers, because they control the same system, with [b]Research Icons[/b], because the cards have their own icons, or with other research queues ([b]Research Queue[/b] by kathanon or by Cruesoe), because it has its own.
+Safe to add to an existing save. Removing it from a save logs harmless "Could not find class" errors for its saved research speed and research queue.
 
 [h2]Credits[/h2]
 Inspired by [b]Leo39994[/b] (Clean Research Sort), [b]Aelanna[/b] (Research Tab Colours), [b]Mlie[/b] (Organized Research Tab [Continued]) and [b]Laz[/b] (Organized Research Tab). Thanks to [b]Ferny[/b] (Progression mod pack) and [b]LordBeef[/b] (Path of the Muffalo) for their mod packs, which were invaluable during testing, and to the wider RimWorld modding community.
