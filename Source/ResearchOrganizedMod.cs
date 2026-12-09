@@ -158,7 +158,7 @@ namespace ResearchOrganized
             SectionHeader(listing, "ResearchOrganized_SectionResearchWindow");
             Checkbox(listing, "ResearchOrganized_FullScreen", "ResearchOrganized_FullScreenTip", ref settings.fullScreenResearch);
             Checkbox(listing, "ResearchOrganized_ResearchQueue", "ResearchOrganized_ResearchQueueTip", ref settings.researchQueue, 0f,
-                ResearchOrganizedMain.SemiRandomResearchActive, "ResearchOrganized_ResearchQueueSemiRandomTip");
+                ResearchOrganizedMain.SemiRandomResearchRestricts, "ResearchOrganized_ResearchQueueSemiRandomTip");
             Checkbox(listing, "ResearchOrganized_ClassicCards", "ResearchOrganized_ClassicCardsTip", ref settings.classicCards);
             Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons, SubOptionIndent,
                 settings.classicCards, "ResearchOrganized_RequiresNewCards");

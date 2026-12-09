@@ -98,7 +98,7 @@ namespace ResearchOrganizedUIRethemed
             listing.ColumnWidth -= 2f;
             ResearchOrganizedSettings settings = Settings;
             Tick(listing, "ResearchOrganized_FullScreen", "ResearchOrganized_FullScreenTip", ref settings.fullScreenResearch);
-            bool queue = !ResearchOrganizedMain.SemiRandomResearchActive;
+            bool queue = !ResearchOrganizedMain.SemiRandomResearchRestricts;
             Tick(listing, "ResearchOrganized_ResearchQueue", "ResearchOrganized_ResearchQueueTip", ref settings.researchQueue, queue, "ResearchOrganized_ResearchQueueSemiRandomTip");
             Tick(listing, "ResearchOrganized_ClassicCards", "ResearchOrganized_ClassicCardsTip", ref settings.classicCards);
             float rail = SettingsCards.SubTickRail(listing);

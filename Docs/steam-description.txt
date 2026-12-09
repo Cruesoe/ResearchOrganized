@@ -20,7 +20,7 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 
 [h2]Settings[/h2]
 [list]
-[*][b]Research Queue[/b]: the queue above. On by default; not available with Semi Random Research, which picks projects itself.
+[*][b]Research Queue[/b]: the queue above. On by default; not available while Semi Random Research's Prohibit normal project selection is on.
 [*][b]Classic Cards[/b]: uses the game's own research cards, with the tabs, layout and colors kept. Off by default.
 [*][b]Project Icons[/b]: shows an icon of what each project unlocks on its card. Turn off for narrower, more compact cards. On by default.
 [*][b]Hide Unavailable Projects[/b]: shows only finished projects and those you can start now. Off by default.

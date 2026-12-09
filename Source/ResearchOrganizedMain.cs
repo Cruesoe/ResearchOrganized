@@ -106,6 +106,7 @@ namespace ResearchOrganized
                 harmony.Patch(drawLeftRectMethod, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(DrawSettingsButton)));
             }
             semiRandomResearchActive = SemiRandomResearchPatchTypes.Any(name => AccessTools.TypeByName(name) != null);
+            if (semiRandomResearchActive) semiRandomResearchRestrictsReader = BuildSemiRandomResearchRestrictsReader();
 
             if (doWindowContentsMethod != null)
             {
