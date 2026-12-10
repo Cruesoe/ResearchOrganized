@@ -20,7 +20,8 @@ namespace ResearchOrganized.Queue
         private readonly Dictionary<KnowledgeCategoryDef, int> categoryCounts = new Dictionary<KnowledgeCategoryDef, int>();
         private readonly HashSet<ResearchProjectDef> stuckNotified = new HashSet<ResearchProjectDef>();
         private readonly HashSet<ResearchProjectDef> visiting = new HashSet<ResearchProjectDef>();
-        private readonly List<ResearchProjectDef> pending = new List<ResearchProjectDef>();
+        // Categories whose next project starts on the next tick, after other mods' FinishProject patches have run.
+        private readonly List<KnowledgeCategoryDef> pendingStarts = new List<KnowledgeCategoryDef>();
         private readonly HashSet<ResearchProjectDef> removing = new HashSet<ResearchProjectDef>();
         private readonly List<string> reasons = new List<string>();
 
@@ -33,6 +34,13 @@ namespace ResearchOrganized.Queue
         /// <summary>Null outside a game, and while Semi Random Research picks projects or the setting is off.</summary>
         public static ResearchQueue Active =>
             QueueSettings.Enabled && instance != null && instance.game == Current.Game ? instance : null;
+
+        /// <summary>Releases the previous game when it is unloaded.</summary>
+        public static void ClearInstance()
+        {
+            instance?.pendingStarts.Clear();
+            instance = null;
+        }
 
         public static bool CanQueue(ResearchProjectDef project) =>
             project != null && !project.IsFinished && !project.IsHidden && !Find.ResearchManager.IsCurrentProject(project);
@@ -111,6 +119,7 @@ namespace ResearchOrganized.Queue
         /// <summary>Starting a project by hand, or the queue starting it, takes it off the queue.</summary>
         public void Notify_Started(ResearchProjectDef project)
         {
+            if (!Find.ResearchManager.IsCurrentProject(project)) return;
             if (projects.Remove(project)) Changed();
             ClearStuck(project.knowledgeCategory);
         }
@@ -118,11 +127,17 @@ namespace ResearchOrganized.Queue
         public void Notify_Finished(ResearchProjectDef project)
         {
             if (projects.Remove(project)) Changed();
-            TryStart(project.knowledgeCategory);
+            if (!pendingStarts.Contains(project.knowledgeCategory)) pendingStarts.Add(project.knowledgeCategory);
         }
 
         public override void GameComponentTick()
         {
+            while (pendingStarts.Count > 0)
+            {
+                KnowledgeCategoryDef category = pendingStarts[0];
+                pendingStarts.RemoveAt(0);
+                TryStart(category);
+            }
             if (Find.TickManager.TicksGame % CheckInterval != 0 || projects.Count == 0 || !QueueSettings.Enabled) return;
             if (projects.RemoveAll(p => p.IsFinished) > 0) Changed();
             for (int i = 0; i < projects.Count; i++)
@@ -144,7 +159,8 @@ namespace ResearchOrganized.Queue
                 if (project.CanStartNow)
                 {
                     Find.ResearchManager.SetCurrentProject(project);
-                    return;
+                    if (Find.ResearchManager.IsCurrentProject(project)) return;
+                    continue;
                 }
                 if (first == null) first = project;
                 if (blocked == null && project.PrerequisitesCompleted && !project.IsFinished) blocked = project;

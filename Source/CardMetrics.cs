@@ -31,7 +31,7 @@ namespace ResearchOrganized
         /// <summary>The Project Icons setting as of the last measure, so drawing matches the measured width.</summary>
         public static bool ShowIcons { get; private set; } = true;
 
-        /// <summary>Without icons, the Anomaly knowledge badge and the queue badge keep the card's bottom-left corner clear of the title.</summary>
+        /// <summary>Without icons, the Anomaly knowledge badge and the queue badge keep the card's left edge clear of the title.</summary>
         private static bool BadgeGutter { get; set; }
 
         /// <summary>Card width; vanilla's until the first measure.</summary>

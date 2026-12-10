@@ -159,6 +159,8 @@ namespace ResearchOrganized
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectStarted)));
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.FinishProject)),
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectFinished)));
+            harmony.Patch(AccessTools.Method(typeof(Verse.Profile.MemoryUtility), nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld)),
+                postfix: new HarmonyMethod(typeof(Queue.ResearchQueue), nameof(Queue.ResearchQueue.ClearInstance)));
 
             UnavailableProjectFilter.Patch(harmony);
 
