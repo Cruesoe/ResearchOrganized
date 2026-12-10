@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using ResearchOrganized.Queue;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -20,19 +22,29 @@ namespace ResearchOrganized
         public static float CardHeight() => CardMetrics.Height;
         public static float CardCenterY() => CardMetrics.CenterY;
 
+        private static readonly Action<MainTabWindow_Research, Rect, ResearchProjectDef, Color, Color> VanillaBottomRow =
+            AccessTools.MethodDelegate<Action<MainTabWindow_Research, Rect, ResearchProjectDef, Color, Color>>(
+                AccessTools.Method(typeof(MainTabWindow_Research), "DrawBottomRow"));
+
         /// <summary>Vanilla widens Anomaly knowledge cards by 14 px for their category strip; the new cards show it as a badge instead.</summary>
-        public static float KnowledgeStripWidth() => 0f;
+        public static float KnowledgeStripWidth() => CardMetrics.Classic ? 14f : 0f;
 
         public static void SkipCardLabel(Rect rect, string label)
         {
+            if (CardMetrics.Classic) Widgets.Label(rect, label);
         }
 
         public static void SkipBottomRow(MainTabWindow_Research window, Rect rect, ResearchProjectDef project, Color techprintColor, Color studiedColor)
         {
+            if (!CardMetrics.Classic || VanillaBottomRow == null) return;
+            Rect row = QueueUi.ClassicBottomRow(rect, project, out int position);
+            VanillaBottomRow(window, row, project, techprintColor, studiedColor);
+            QueueUi.DrawClassicNumber(rect, project, position);
         }
 
         public static void SkipKnowledgeStrip(Rect position, Texture image, ScaleMode scaleMode)
         {
+            if (CardMetrics.Classic) GUI.DrawTexture(position, image, scaleMode);
         }
 
         /// <summary>ListProjects and ViewSize transpiler: vanilla's fixed card size becomes the measured one; leaves the method untouched, with a warning, when the constants aren't found.</summary>

@@ -32,6 +32,7 @@ namespace ResearchOrganized
         public static float GlobalXStep = 1f;
         public static float GlobalYStep = 0.63f;
         public static int GlobalMaxNodesPerColumn = 12;
+        public static int GlobalWindowMaxNodesPerColumn = -1;
 
         static ResearchOrganizedMain()
         {
@@ -105,6 +106,7 @@ namespace ResearchOrganized
                 harmony.Patch(drawLeftRectMethod, postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(DrawSettingsButton)));
             }
             semiRandomResearchActive = SemiRandomResearchPatchTypes.Any(name => AccessTools.TypeByName(name) != null);
+            if (semiRandomResearchActive) semiRandomResearchRestrictsReader = BuildSemiRandomResearchRestrictsReader();
 
             if (doWindowContentsMethod != null)
             {
@@ -149,10 +151,25 @@ namespace ResearchOrganized
                 harmony.Patch(method, postfix: invalidateStats);
             }
 
+            var drawStartButtonMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawStartButton");
+            if (drawStartButtonMethod != null)
+                harmony.Patch(drawStartButtonMethod, prefix: new HarmonyMethod(typeof(Queue.QueueUi), nameof(Queue.QueueUi.StartButtonPrefix)),
+                    transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(StartButtonTranspiler)));
+            harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.SetCurrentProject)),
+                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectStarted)));
+            harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.FinishProject)),
+                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectFinished)));
+            harmony.Patch(AccessTools.Method(typeof(Verse.Profile.MemoryUtility), nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld)),
+                postfix: new HarmonyMethod(typeof(Queue.ResearchQueue), nameof(Queue.ResearchQueue.ClearInstance)));
+
             UnavailableProjectFilter.Patch(harmony);
 
             OrganizeTabsAndLayout();
         }
+
+        public static void QueueProjectStarted(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Started(proj);
+
+        public static void QueueProjectFinished(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Finished(proj);
 
         private static void OnGameFinalizeInit()
         {
@@ -268,6 +285,7 @@ namespace ResearchOrganized
                     if (config.xStep > 0) GlobalXStep = config.xStep;
                     if (config.yStep > 0) GlobalYStep = config.yStep;
                     if (config.maxNodesPerColumn > 0) GlobalMaxNodesPerColumn = config.maxNodesPerColumn;
+                    if (config.windowMaxNodesPerColumn > 0) GlobalWindowMaxNodesPerColumn = config.windowMaxNodesPerColumn;
                 }
                 ProcessLinks(config.virtualLinks, true);
                 ProcessLinks(config.visibleLinks, false);

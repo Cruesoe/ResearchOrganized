@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Verse;
 
@@ -6,8 +7,11 @@ namespace ResearchOrganized
     public class ResearchOrganizedMod : Mod
     {
         public static ResearchOrganizedSettings settings;
+        public static ResearchOrganizedMod Instance;
+        // Set by the UI Rethemed add-on; cleared for the session if it throws
+        public static Action<Rect> CoreSettingsDrawer;
 
-        private static readonly Color[] Palette = new Color[]
+        public static readonly Color[] Palette = new Color[]
         {
             new Color(0.40f, 0.00f, 0.00f), new Color(0.80f, 0.30f, 0.30f), new Color(0.80f, 0.50f, 0.10f), new Color(0.45f, 0.33f, 0.24f),
             new Color(0.80f, 0.80f, 0.10f), new Color(0.40f, 0.40f, 0.00f), new Color(0.00f, 0.40f, 0.00f), new Color(0.30f, 0.70f, 0.30f),
@@ -30,6 +34,8 @@ namespace ResearchOrganized
         private int appliedMajorAnchorThreshold;
         private bool appliedWriteLayoutLog;
         private bool appliedShowProjectIcons;
+        private bool appliedClassicCards;
+        private bool appliedResearchQueue;
 
         private string minorThresholdBuffer;
         private string majorThresholdBuffer;
@@ -40,6 +46,7 @@ namespace ResearchOrganized
         public ResearchOrganizedMod(ModContentPack content) : base(content)
         {
             settings = GetSettings<ResearchOrganizedSettings>();
+            Instance = this;
             appliedCombineAllTabs = settings.combineAllTabs;
             appliedCombineIndustrial = settings.combineIndustrial;
             appliedIgnoreEras = settings.ignoreEras;
@@ -48,6 +55,8 @@ namespace ResearchOrganized
             appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
             appliedWriteLayoutLog = settings.writeLayoutLog;
             appliedShowProjectIcons = settings.showProjectIcons;
+            appliedClassicCards = settings.classicCards;
+            appliedResearchQueue = settings.researchQueue;
             minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
             majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
         }
@@ -63,6 +72,8 @@ namespace ResearchOrganized
                                  || settings.minorAnchorChildThreshold != appliedMinorAnchorThreshold
                                  || settings.majorAnchorChildThreshold != appliedMajorAnchorThreshold
                                  || settings.showProjectIcons != appliedShowProjectIcons
+                                 || settings.classicCards != appliedClassicCards
+                                 || settings.researchQueue != appliedResearchQueue
                                  || (settings.writeLayoutLog && !appliedWriteLayoutLog);
 
             base.WriteSettings();
@@ -78,6 +89,8 @@ namespace ResearchOrganized
                 appliedMinorAnchorThreshold = settings.minorAnchorChildThreshold;
                 appliedMajorAnchorThreshold = settings.majorAnchorChildThreshold;
                 appliedShowProjectIcons = settings.showProjectIcons;
+                appliedClassicCards = settings.classicCards;
+                appliedResearchQueue = settings.researchQueue;
                 ResearchOrganizedMain.OrganizeTabsAndLayout();
             }
             appliedWriteLayoutLog = settings.writeLayoutLog;
@@ -85,6 +98,21 @@ namespace ResearchOrganized
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
+            if (CoreSettingsDrawer != null)
+            {
+                try
+                {
+                    CoreSettingsDrawer(inRect);
+                    base.DoSettingsWindowContents(inRect);
+                    ResearchOrganizedMain.RefreshColors();
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    CoreSettingsDrawer = null;
+                    Log.Error("[Research: Organized] The UI Rethemed settings page failed and the vanilla page is used for this session: " + ex);
+                }
+            }
             Rect outRect = new Rect(inRect.x, inRect.y, inRect.width, inRect.height - ResetButtonHeight - 10f);
             Rect viewRect = new Rect(0f, 0f, outRect.width - 16f, settingsHeight);
             float columnWidth = (viewRect.width - ColumnGap) / 2f;
@@ -110,12 +138,7 @@ namespace ResearchOrganized
 
             var footer = new Listing_Standard();
             footer.Begin(new Rect(inRect.x, inRect.yMax - ResetButtonHeight, 200f, ResetButtonHeight));
-            if (footer.ButtonText(T("ResearchOrganized_ResetDefaults")))
-            {
-                settings.CopyFrom(new ResearchOrganizedSettings());
-                minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
-                majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
-            }
+            if (footer.ButtonText(T("ResearchOrganized_ResetDefaults"))) ResetDefaults();
             footer.End();
 
             base.DoSettingsWindowContents(inRect);
@@ -123,11 +146,22 @@ namespace ResearchOrganized
             ResearchOrganizedMain.RefreshColors();
         }
 
+        public void ResetDefaults()
+        {
+            settings.CopyFrom(new ResearchOrganizedSettings());
+            minorThresholdBuffer = settings.minorAnchorChildThreshold.ToString();
+            majorThresholdBuffer = settings.majorAnchorChildThreshold.ToString();
+        }
+
         private void DrawResearchWindowSection(Listing_Standard listing)
         {
             SectionHeader(listing, "ResearchOrganized_SectionResearchWindow");
             Checkbox(listing, "ResearchOrganized_FullScreen", "ResearchOrganized_FullScreenTip", ref settings.fullScreenResearch);
-            Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons);
+            Checkbox(listing, "ResearchOrganized_ResearchQueue", "ResearchOrganized_ResearchQueueTip", ref settings.researchQueue, 0f,
+                ResearchOrganizedMain.SemiRandomResearchRestricts, "ResearchOrganized_ResearchQueueSemiRandomTip");
+            Checkbox(listing, "ResearchOrganized_ClassicCards", "ResearchOrganized_ClassicCardsTip", ref settings.classicCards);
+            Checkbox(listing, "ResearchOrganized_ShowProjectIcons", "ResearchOrganized_ShowProjectIconsTip", ref settings.showProjectIcons, SubOptionIndent,
+                settings.classicCards, "ResearchOrganized_RequiresNewCards");
             Checkbox(listing, "ResearchOrganized_HideUnavailable", "ResearchOrganized_HideUnavailableTip", ref settings.hideUnavailableProjects);
             Checkbox(listing, "ResearchOrganized_HideFutureTechLevels", "ResearchOrganized_HideFutureTechLevelsTip", ref settings.hideFutureTechLevels);
             Checkbox(listing, "ResearchOrganized_ShowTabCounts", "ResearchOrganized_ShowTabCountsTip", ref settings.showTabProjectCounts);
@@ -257,7 +291,7 @@ namespace ResearchOrganized
             listing.Gap(2f);
         }
 
-        private static bool ColorsMatch(Color a, Color b)
+        public static bool ColorsMatch(Color a, Color b)
         {
             return Mathf.Abs(a.r - b.r) < 0.01f &&
                    Mathf.Abs(a.g - b.g) < 0.01f &&

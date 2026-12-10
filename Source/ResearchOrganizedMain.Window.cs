@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -35,7 +36,7 @@ namespace ResearchOrganized
             return field == null ? null : AccessTools.FieldRefAccess<MainTabWindow_Research, ResearchProjectDef>(field);
         }
 
-        private static ResearchProjectDef SelectedProject(MainTabWindow_Research window) =>
+        internal static ResearchProjectDef SelectedProject(MainTabWindow_Research window) =>
             researchWindowSelectedProjectRef == null || window == null ? null : researchWindowSelectedProjectRef(window);
 
         private static System.Collections.IList TabRecords(MainTabWindow_Research window)
@@ -109,6 +110,24 @@ namespace ResearchOrganized
             return texture;
         }
         private static bool semiRandomResearchActive;
+        public static bool SemiRandomResearchActive => semiRandomResearchActive;
+
+        // Reads Semi Random Research's "Prohibit normal project selection"; null when it can't be found.
+        private static Func<bool> semiRandomResearchRestrictsReader;
+
+        /// <summary>Semi Random Research is installed with "Prohibit normal project selection" on, or with a setting that can't be read.</summary>
+        public static bool SemiRandomResearchRestricts => semiRandomResearchActive && (semiRandomResearchRestrictsReader == null || semiRandomResearchRestrictsReader());
+
+        private static Func<bool> BuildSemiRandomResearchRestrictsReader()
+        {
+            FieldInfo settingsField = AccessTools.Field(AccessTools.TypeByName("CM_Semi_Random_Research.SemiRandomResearchMod"), "settings");
+            FieldInfo featureField = settingsField == null ? null : AccessTools.Field(settingsField.FieldType, "featureEnabled");
+            if (featureField == null || featureField.FieldType != typeof(bool)) return null;
+            Expression settings = Expression.Field(null, settingsField);
+            Expression body = Expression.Condition(Expression.Equal(settings, Expression.Constant(null, settingsField.FieldType)),
+                Expression.Constant(true), Expression.Field(settings, featureField));
+            return Expression.Lambda<Func<bool>>(body).Compile();
+        }
 
         /// <summary>Disarms vanilla's scroll to the current project on every open but the first in each game.</summary>
         public static void KeepScrollOnReopen(MainTabWindow_Research __instance)

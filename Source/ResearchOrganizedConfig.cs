@@ -17,6 +17,8 @@ namespace ResearchOrganized
         public float xStep = -1f;
         public float yStep = -1f;
         public int maxNodesPerColumn = -1;
+        /// <summary>Column cap outside full screen, which sets the window's height.</summary>
+        public int windowMaxNodesPerColumn = -1;
 
         public List<TabThemeEntry> tabThemes = new List<TabThemeEntry>();
         public List<TechLevelTabEntry> techLevelTabs = new List<TechLevelTabEntry>();
