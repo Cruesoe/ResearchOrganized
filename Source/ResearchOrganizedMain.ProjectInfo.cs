@@ -27,6 +27,9 @@ namespace ResearchOrganized
         /// <summary>DrawResearchPrerequisites prefix: the prerequisites list is left out; the tree shows them.</summary>
         public static bool SkipPrerequisitesList(MainTabWindow_Research __instance) => !IsResearchWindow(__instance);
 
+        /// <summary>DrawContentSource prefix: the "Source" line shows only in dev mode.</summary>
+        public static bool SkipContentSourceOutsideDevMode(MainTabWindow_Research __instance) => Prefs.DevMode || !IsResearchWindow(__instance);
+
         /// <summary>Stands in for the window's grouped unlocks in DrawUnlockableHyperlinks: an item shared with other projects is listed only under the project that finishes its unlock (see IsLastOfRoute).</summary>
         public static List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>> OwnUnlockGroups(MainTabWindow_Research window, ResearchProjectDef project)
         {
