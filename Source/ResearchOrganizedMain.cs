@@ -95,6 +95,9 @@ namespace ResearchOrganized
             var prerequisitesMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawResearchPrerequisites");
             if (prerequisitesMethod != null)
                 harmony.Patch(prerequisitesMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipPrerequisitesList)));
+            var contentSourceMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawContentSource");
+            if (contentSourceMethod != null)
+                harmony.Patch(contentSourceMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipContentSourceOutsideDevMode)));
             var unlockListMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawUnlockableHyperlinks");
             if (unlockListMethod != null)
                 harmony.Patch(unlockListMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(OwnUnlocksTranspiler)));
