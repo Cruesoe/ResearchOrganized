@@ -35,7 +35,7 @@ namespace ResearchOrganized.Layout
 
             foreach (int epochValue in DistinctSorted(epoch))
             {
-                // A capstone (an era's "advance to the next tech level" node, from mods like Node Research) is placed once everything else in the era is down.
+                // A capstone (an era's "advance to the next tech level" node, from mods like Node Research or Ascension) is placed once everything else in the era is down.
                 var members = new List<int>();
                 var capstones = new List<int>();
                 for (int node = 0; node < n; node++)

@@ -22,6 +22,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - **Full Screen Research Window** makes the window as tall as the screen and fits as many projects into each column as that allows; a button beside the gear toggles it.
 - Schematics can teach projects from every era tab.
 - Works with Node Research: foundation technologies get a gold corner mark, and emergence nodes stay beside their branch without cluttering lines.
+- Works with Ascension: each era's mastery sits in a column of its own at the end of its era.
 - Loads after the ProgressionLESS suite, so its research lands in the right tabs.
 - With VFE Tribals, its Basics tab takes the Primitive projects.
 - With Save Our Ship 2, its Ship and Archotech tabs keep their own projects.
