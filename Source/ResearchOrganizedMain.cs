@@ -95,6 +95,9 @@ namespace ResearchOrganized
             var prerequisitesMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawResearchPrerequisites");
             if (prerequisitesMethod != null)
                 harmony.Patch(prerequisitesMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipPrerequisitesList)));
+            var contentSourceMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawContentSource");
+            if (contentSourceMethod != null)
+                harmony.Patch(contentSourceMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipContentSourceOutsideDevMode)));
             var unlockListMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawUnlockableHyperlinks");
             if (unlockListMethod != null)
                 harmony.Patch(unlockListMethod, transpiler: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(OwnUnlocksTranspiler)));
@@ -158,7 +161,7 @@ namespace ResearchOrganized
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.SetCurrentProject)),
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectStarted)));
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.FinishProject)),
-                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectFinished)));
+                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ProjectFinished)));
             harmony.Patch(AccessTools.Method(typeof(Verse.Profile.MemoryUtility), nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld)),
                 postfix: new HarmonyMethod(typeof(Queue.ResearchQueue), nameof(Queue.ResearchQueue.ClearInstance)));
 
@@ -169,7 +172,11 @@ namespace ResearchOrganized
 
         public static void QueueProjectStarted(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Started(proj);
 
-        public static void QueueProjectFinished(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Finished(proj);
+        public static void ProjectFinished(ResearchProjectDef proj)
+        {
+            ClearOwnUnlocks();
+            Queue.ResearchQueue.Active?.Notify_Finished(proj);
+        }
 
         private static void OnGameFinalizeInit()
         {
