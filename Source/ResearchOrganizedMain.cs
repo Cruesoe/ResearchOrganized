@@ -161,7 +161,7 @@ namespace ResearchOrganized
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.SetCurrentProject)),
                 postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectStarted)));
             harmony.Patch(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.FinishProject)),
-                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(QueueProjectFinished)));
+                postfix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(ProjectFinished)));
             harmony.Patch(AccessTools.Method(typeof(Verse.Profile.MemoryUtility), nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld)),
                 postfix: new HarmonyMethod(typeof(Queue.ResearchQueue), nameof(Queue.ResearchQueue.ClearInstance)));
 
@@ -172,7 +172,11 @@ namespace ResearchOrganized
 
         public static void QueueProjectStarted(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Started(proj);
 
-        public static void QueueProjectFinished(ResearchProjectDef proj) => Queue.ResearchQueue.Active?.Notify_Finished(proj);
+        public static void ProjectFinished(ResearchProjectDef proj)
+        {
+            ClearOwnUnlocks();
+            Queue.ResearchQueue.Active?.Notify_Finished(proj);
+        }
 
         private static void OnGameFinalizeInit()
         {
