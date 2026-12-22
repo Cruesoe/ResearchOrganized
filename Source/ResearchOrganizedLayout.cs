@@ -64,9 +64,11 @@ namespace ResearchOrganized
             if (capstoneCache.TryGetValue(def, out bool cached)) return cached;
 
             bool isCapstone = (def.defName != null && def.defName.StartsWith(EraCapstonePrefix, System.StringComparison.Ordinal))
-                || HasExtension(def, GatewayExtensionName, fullName: true);
+                || IsEraMastery(def);
             return capstoneCache[def] = isCapstone;
         }
+
+        public static bool IsEraMastery(ResearchProjectDef def) => HasExtension(def, GatewayExtensionName, fullName: true);
 
         private static bool HasExtension(ResearchProjectDef def, string typeName, bool fullName)
         {

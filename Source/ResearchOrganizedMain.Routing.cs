@@ -134,6 +134,8 @@ namespace ResearchOrganized
             var ind = DefDatabase<ResearchTabDef>.GetNamed("TabIndustrial", false);
             bool combineIndustrial = ResearchOrganizedMod.settings.combineIndustrial;
             var combinedTab = CombinedTab;
+            var industrialMasteries = new List<ResearchProjectDef>();
+            bool highUsed = false, lateUsed = false;
             foreach (var project in DefDatabase<ResearchProjectDef>.AllDefs)
             {
                 // Routes from the authored tab, so turning "Combine All Tabs" off can return a project to a preserved tab.
@@ -173,7 +175,18 @@ namespace ResearchOrganized
                     var target = DefDatabase<ResearchTabDef>.GetNamed(targetName, false);
                     if (target != null) project.tab = target;
                 }
+
+                if (inspectIndustrialRequirements && project.tab == ind && ResearchOrganizedLayout.IsEraMastery(project)) industrialMasteries.Add(project);
+                else if (project.tab != null)
+                {
+                    highUsed |= project.tab == highInd;
+                    lateUsed |= project.tab == lateInd;
+                }
             }
+
+            // A mastery needs its whole era, so it goes on the last Industrial tab in use.
+            var lastIndustrial = lateUsed ? lateInd : highUsed ? highInd : ind;
+            foreach (var mastery in industrialMasteries) mastery.tab = lastIndustrial;
         }
 
         private static bool RequiresBuildingCached(ResearchProjectDef node, string bName, Dictionary<ResearchProjectDef, bool> cache, HashSet<ResearchProjectDef> visited = null)
