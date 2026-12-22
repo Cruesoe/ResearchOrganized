@@ -27,7 +27,7 @@ namespace ResearchOrganized.Layout
         /// <summary>Tie-break for otherwise-equal placement choices, lower first - the caller puts cheap projects first.</summary>
         public int[] tieRank;
 
-        /// <summary>Always placed last in its epoch, whatever its prerequisites: an era's "advance to the next tech level" node, from mods like Node Research.</summary>
+        /// <summary>Always placed last in its epoch, whatever its prerequisites: an era's "advance to the next tech level" node, from mods like Node Research or Ascension.</summary>
         public bool[] isCapstone;
 
         /// <summary>When set, placement decisions are appended here as text, naming nodes from <see cref="nodeNames"/>.</summary>

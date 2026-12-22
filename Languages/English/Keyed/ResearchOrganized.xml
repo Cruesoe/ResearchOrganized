@@ -20,7 +20,7 @@
   <ResearchOrganized_ShowTabCounts>Show Tab Project Counts</ResearchOrganized_ShowTabCounts>
   <ResearchOrganized_ShowTabCountsTip>Shows completed/total project counts next to each tab's name. Every tab's tooltip always shows project totals, and research point totals unless Research: Unified is active.</ResearchOrganized_ShowTabCountsTip>
   <ResearchOrganized_SuppressEmergenceLines>Suppress Emergence Lines</ResearchOrganized_SuppressEmergenceLines>
-  <ResearchOrganized_SuppressEmergenceLinesTip>Hides prerequisite lines into or out of Node Research's emergence nodes unless one end is selected. Turn off to always show those lines.</ResearchOrganized_SuppressEmergenceLinesTip>
+  <ResearchOrganized_SuppressEmergenceLinesTip>Hides prerequisite lines into or out of Node Research's emergence nodes and Ascension's masteries unless one end is selected. Turn off to always show those lines.</ResearchOrganized_SuppressEmergenceLinesTip>
 
   <ResearchOrganized_SectionTabs>Tabs</ResearchOrganized_SectionTabs>
   <ResearchOrganized_CombineAllTabs>Combine All Tabs</ResearchOrganized_CombineAllTabs>

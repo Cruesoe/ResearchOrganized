@@ -32,11 +32,11 @@ In some cases the result is not strictly linear, but I believe it makes the tree
 [*][b]Space Between Eras[/b] and [b]Lines Between Eras[/b]: on the combined tab, leave a gap between era blocks, and draw the lines between projects of different eras. By default there is no gap and every line is drawn, as in the vanilla tree.
 [*][b]Combine Industrial[/b]: merges High and Late Industrial back into one Industrial tab. Off by default.
 [*][b]Color Cards by Tech Level[/b]: pick each era's color, or turn the colors off.
-[*][b]Suppress Emergence Lines[/b]: hides lines to Node Research's emergence nodes unless one end is selected. On by default.
+[*][b]Suppress Emergence Lines[/b]: hides lines to and from Node Research's emergence nodes and Ascension's masteries unless one end is selected. On by default.
 [/list]
 
 [h2]Compatibility[/h2]
-Works with [b]Node Research[/b] (foundation technologies get a gold corner mark, and you can switch freely between its node view and these tabs), [b]Semi Random Research Pfork Continued[/b] (its button and the settings gear sit side by side), [b]Research: Unified[/b] (each project's level symbols show in place of its cost), [b]UI Rethemed - Core[/b] (the research window gets Core's title bar, with the settings button on it, Core-style project cards, a Core-style active project box and a Core-style settings page), [b]Save Our Ship 2[/b] (its Ship and Archotech tabs keep their projects), and [b]ProgressionLESS[/b] and [b]VFE Tribals[/b] (their research lands in the right tabs).
+Works with [b]Node Research[/b] (foundation technologies get a gold corner mark, and you can switch freely between its node view and these tabs), [b]Semi Random Research Pfork Continued[/b] (its button and the settings gear sit side by side), [b]Research: Unified[/b] (each project's level symbols show in place of its cost), [b]UI Rethemed - Core[/b] (the research window gets Core's title bar, with the settings button on it, Core-style project cards, a Core-style active project box and a Core-style settings page), [b]Ascension[/b] (each era's mastery sits in a column of its own at the end of its era), [b]Save Our Ship 2[/b] (its Ship and Archotech tabs keep their projects), and [b]ProgressionLESS[/b] and [b]VFE Tribals[/b] (their research lands in the right tabs).
 Tested with Ferny's Progression mod pack and Path of the Muffalo (as long as you remove the conflicts!).
 An Anomaly knowledge project's category shows as a badge in the card's corner.
 Not compatible with other research tab organizers, because they control the same system, with [b]Research Icons[/b], because the cards have their own icons, or with other research queues ([b]Research Queue[/b] by kathanon or by Cruesoe), because it has its own.

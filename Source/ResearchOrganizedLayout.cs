@@ -12,6 +12,9 @@ namespace ResearchOrganized
         /// <summary>Node Research's per-era "advance to the next era" node, matched by name so no reference to that mod is needed.</summary>
         private const string EraCapstonePrefix = "BRM_Emergence_";
 
+        /// <summary>Ascension's era masteries carry this extension, matched by type name.</summary>
+        private const string GatewayExtensionName = "Ascension.Eras.GatewayExtension";
+
         private static readonly Dictionary<ResearchProjectDef, bool> capstoneCache =
             new Dictionary<ResearchProjectDef, bool>();
 
@@ -60,8 +63,23 @@ namespace ResearchOrganized
             if (def == null) return false;
             if (capstoneCache.TryGetValue(def, out bool cached)) return cached;
 
-            bool isCapstone = def.defName != null && def.defName.StartsWith(EraCapstonePrefix, System.StringComparison.Ordinal);
+            bool isCapstone = (def.defName != null && def.defName.StartsWith(EraCapstonePrefix, System.StringComparison.Ordinal))
+                || IsEraMastery(def);
             return capstoneCache[def] = isCapstone;
+        }
+
+        public static bool IsEraMastery(ResearchProjectDef def) => HasExtension(def, GatewayExtensionName, fullName: true);
+
+        private static bool HasExtension(ResearchProjectDef def, string typeName, bool fullName)
+        {
+            List<DefModExtension> extensions = def.modExtensions;
+            if (extensions == null) return false;
+            for (int i = 0; i < extensions.Count; i++)
+            {
+                System.Type type = extensions[i]?.GetType();
+                if (type != null && (fullName ? type.FullName : type.Name) == typeName) return true;
+            }
+            return false;
         }
 
         /// <summary>Node Research's ResearchFoundationExtension, matched by type name.</summary>
@@ -75,22 +93,7 @@ namespace ResearchOrganized
             if (def == null) return false;
             if (foundationCache.TryGetValue(def, out bool cached)) return cached;
 
-            bool isFoundation = false;
-            List<DefModExtension> extensions = def.modExtensions;
-            if (extensions != null)
-            {
-                for (int i = 0; i < extensions.Count; i++)
-                {
-                    if (extensions[i]?.GetType().Name == FoundationExtensionName)
-                    {
-                        isFoundation = true;
-                        break;
-                    }
-                }
-            }
-
-            foundationCache[def] = isFoundation;
-            return isFoundation;
+            return foundationCache[def] = HasExtension(def, FoundationExtensionName, fullName: false);
         }
 
         private static readonly Dictionary<ResearchProjectDef, List<ResearchProjectDef>> cachedPrereqs =
