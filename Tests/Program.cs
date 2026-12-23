@@ -64,6 +64,7 @@ namespace ResearchOrganized.Tests
             Run("a major anchor is never batched with another anchor", MajorAnchorStandsAlone);
             Run("a major anchor with a placed prerequisite sits right after it", MajorAnchorFollowsItsPrerequisite);
             Run("an anchor in a shared column stays centered on its followers", SharedColumnAnchorStaysCentered);
+            Run("a hub between another hub's followers moves out of their stack", FollowersStayTogether);
             Run("an era finale lands after every other anchor in its era", FinaleLandsAfterOtherAnchors);
             Run("an anchor following a starter sits right after it", AnchorFollowsStarterPrerequisite);
             Run("a minor anchor with no prerequisites starts with the starters", RootMinorAnchorJoinsStarters);
@@ -977,6 +978,27 @@ namespace ResearchOrganized.Tests
         }
 
         /// <summary>An anchor whose centered row is taken in the column after its prerequisite moves right instead of sitting off-center (the Multi-analyzer case).</summary>
+        private static void FollowersStayTogether()
+        {
+            // Hub 0 has followers 1, 2, 4 and 5; hub 3 sits between them with followers 6-8.
+            var graph = new LayoutGraph(9);
+            foreach (int follower in new[] { 1, 2, 4, 5 }) graph.AddEdge(0, follower);
+            foreach (int follower in new[] { 6, 7, 8 }) graph.AddEdge(3, follower);
+            var columns = new[] { 0, 1, 1, 1, 1, 1, 2, 2, 2 };
+            var rows = new[] { 2, 0, 1, 2, 3, 4, 1, 2, 3 };
+            var isAnchor = new bool[9];
+            isAnchor[0] = isAnchor[3] = true;
+
+            FollowerGrouper.Group(graph, new LayoutOptions(), isAnchor, columns, rows);
+
+            var stack = new List<int> { rows[1], rows[2], rows[4], rows[5] };
+            stack.Sort();
+            AreEqual(3, stack[3] - stack[0], "followers sit in consecutive rows");
+            AreEqual((stack[0] + stack[3]) / 2, rows[0], "hub is centered on its followers");
+            IsTrue(rows[3] < stack[0] || rows[3] > stack[3], "the other hub is outside the stack");
+            AreEqual(0, CrossingCounter.Count(graph, columns, rows), "no crossing added");
+        }
+
         private static void SharedColumnAnchorStaysCentered()
         {
             var graph = new LayoutGraph(22);
