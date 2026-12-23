@@ -13,7 +13,7 @@ Sorts research projects into tech-level tabs and lays each tab out as a tidy, re
 - Cards show the project's icon, its title and its cost; turn off **Project Icons** for narrower cards without the icon. Every card is the same size, and long titles wrap onto a second line. **Classic Cards** brings back the game's own cards, with the tabs, layout and colors kept.
 - **Research Queue**: shift-click a project, or use **Add to Queue**, to queue it along with any unfinished projects it needs. Queued cards show their place in the queue, the next project starts as soon as research finishes, and a message says why if the queue stops.
 - Cards are tinted by tech level, with configurable colors that can also be turned off.
-- The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects.
+- The project details list only what the selected project unlocks itself, without its prerequisites or the things it unlocks together with later projects. A project with nothing else to list shows those shared unlocks and what else they need.
 - Tab tooltips show completed projects and research points, and the counts can be shown on the tabs too.
 - Empty tabs are hidden.
 - Projects caught in a circular dependency are outlined in red and named in the log.
