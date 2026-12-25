@@ -38,6 +38,7 @@ namespace ResearchOrganized.Layout
             var drawn = broken.Acyclic.DrawnOnly();
             result.InitialCrossings = CrossingCounter.Count(drawn, column, row, options.xStep, options.yStep);
             RowOptimizer.Improve(drawn, options, isAnchor, column, row);
+            FollowerGrouper.Group(drawn, options, isAnchor, column, row);
             CenterCapstones(epoch, isCapstone, row);
 
             for (int node = 0; node < graph.NodeCount; node++)

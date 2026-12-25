@@ -11,7 +11,7 @@ namespace ResearchOrganized
             AccessTools.MethodDelegate<System.Func<MainTabWindow_Research, ResearchProjectDef, List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>>>(
                 AccessTools.Method(typeof(MainTabWindow_Research), "UnlockedDefsGroupedByPrerequisites"));
 
-        // The project's own unlocks, without items that still wait on a later unfinished project. Lifetime: one window open.
+        // The project's own unlocks, without items that still wait on a later unfinished project unless it has no others. Lifetime: one window open.
         private static readonly Dictionary<ResearchProjectDef, List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>> ownUnlocks =
             new Dictionary<ResearchProjectDef, List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>>();
 
@@ -30,13 +30,14 @@ namespace ResearchOrganized
         /// <summary>DrawContentSource prefix: the "Source" line shows only in dev mode.</summary>
         public static bool SkipContentSourceOutsideDevMode(MainTabWindow_Research __instance) => Prefs.DevMode || !IsResearchWindow(__instance);
 
-        /// <summary>Stands in for the window's grouped unlocks in DrawUnlockableHyperlinks: an item shared with other projects is listed only under the project that finishes its unlock (see IsLastOfRoute).</summary>
+        /// <summary>Stands in for the window's grouped unlocks in DrawUnlockableHyperlinks: an item shared with other projects is listed only under the project that finishes its unlock (see IsLastOfRoute), unless that leaves this project with nothing listed.</summary>
         public static List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>> OwnUnlockGroups(MainTabWindow_Research window, ResearchProjectDef project)
         {
             if (!IsResearchWindow(window)) return UnlockGroups(window, project);
             if (ownUnlocks.TryGetValue(project, out var own)) return own;
             own = new List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>();
-            foreach (var group in UnlockGroups(window, project).OrElseEmptyEnumerable())
+            var all = UnlockGroups(window, project);
+            foreach (var group in all.OrElseEmptyEnumerable())
             {
                 if (group.First?.unlockedBy == null || group.First.unlockedBy.Count == 0)
                 {
@@ -48,7 +49,7 @@ namespace ResearchOrganized
                     if (UnlockedByFinishing(project, def)) kept.Add(def);
                 if (kept.Count > 0) own.Add(new Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>(group.First, kept));
             }
-            return ownUnlocks[project] = own.Count > 0 ? own : NoUnlocks;
+            return ownUnlocks[project] = own.Count > 0 ? own : all ?? NoUnlocks;
         }
 
         /// <summary>True when one of the def fields naming the project unlocks the def with the project as its last open requirement. A def reached some other way (another mod's patch) stays listed.</summary>
