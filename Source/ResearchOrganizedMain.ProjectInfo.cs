@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace ResearchOrganized
@@ -15,6 +16,9 @@ namespace ResearchOrganized
         private static readonly Dictionary<ResearchProjectDef, List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>> ownUnlocks =
             new Dictionary<ResearchProjectDef, List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>>>();
 
+        // Prerequisite list text by defName, the heading under "". Lifetime: one window open.
+        private static readonly Dictionary<string, string> prerequisiteLines = new Dictionary<string, string>();
+
         // Lifetime: session; prerequisites and recipes are fixed once defs load.
         private static readonly Dictionary<ResearchProjectDef, HashSet<ResearchProjectDef>> projectAncestors = new Dictionary<ResearchProjectDef, HashSet<ResearchProjectDef>>();
         private static Dictionary<ThingDef, List<RecipeDef>> recipesByProduct;
@@ -24,8 +28,41 @@ namespace ResearchOrganized
 
         private static bool IsResearchWindow(MainTabWindow_Research window) => window != null && window.GetType() == typeof(MainTabWindow_Research);
 
-        /// <summary>DrawResearchPrerequisites prefix: the prerequisites list is left out; the tree shows them.</summary>
-        public static bool SkipPrerequisitesList(MainTabWindow_Research __instance) => !IsResearchWindow(__instance);
+        /// <summary>DrawResearchPrerequisites prefix: lists only the unfinished prerequisites the tree draws no line to.</summary>
+        public static bool DrawPrerequisitesNotInTree(MainTabWindow_Research __instance, Rect rect, ref float y, ResearchProjectDef project)
+        {
+            if (!IsResearchWindow(__instance)) return true;
+            if (project.IsFinished) return false;
+            bool any = false;
+            if (project.prerequisites != null)
+                foreach (var prerequisite in project.prerequisites)
+                    if (!prerequisite.IsFinished && !LineDrawn(project, prerequisite)) DrawPrerequisite(ref rect, ref y, prerequisite, ref any);
+            // The tree never draws lines to hidden prerequisites.
+            if (project.hiddenPrerequisites != null)
+                foreach (var prerequisite in project.hiddenPrerequisites)
+                    if (!prerequisite.IsFinished) DrawPrerequisite(ref rect, ref y, prerequisite, ref any);
+            GUI.color = Color.white;
+            return false;
+        }
+
+        private static bool LineDrawn(ResearchProjectDef project, ResearchProjectDef prerequisite) =>
+            project.tab == prerequisite.tab && !(project.tab == activeCombinedTab && EraLineHidden(project, prerequisite));
+
+        private static void DrawPrerequisite(ref Rect rect, ref float y, ResearchProjectDef prerequisite, ref bool any)
+        {
+            if (!any)
+            {
+                any = true;
+                if (!prerequisiteLines.TryGetValue("", out var heading))
+                    prerequisiteLines[""] = heading = "Prerequisites".Translate() + ":";
+                Widgets.Label(rect, ref y, heading);
+                rect.xMin += 6f;
+                GUI.color = ColorLibrary.RedReadable;
+            }
+            if (!prerequisiteLines.TryGetValue(prerequisite.defName, out var line))
+                prerequisiteLines[prerequisite.defName] = line = "- " + prerequisite.LabelCap;
+            Widgets.Label(rect, ref y, line);
+        }
 
         /// <summary>DrawContentSource prefix: the "Source" line shows only in dev mode.</summary>
         public static bool SkipContentSourceOutsideDevMode(MainTabWindow_Research __instance) => Prefs.DevMode || !IsResearchWindow(__instance);
@@ -167,6 +204,10 @@ namespace ResearchOrganized
             return list;
         }
 
-        private static void ClearOwnUnlocks() => ownUnlocks.Clear();
+        private static void ClearProjectInfo()
+        {
+            ownUnlocks.Clear();
+            prerequisiteLines.Clear();
+        }
     }
 }
