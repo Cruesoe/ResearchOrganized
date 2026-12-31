@@ -91,10 +91,10 @@ namespace ResearchOrganized
                 harmony.Patch(doWindowContentsMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(UpdateTabLabelsWithCounts)));
             }
 
-            // The left panel lists only what the selected project unlocks itself: no prerequisites, no "Unlocked with" groups.
+            // The left panel lists only what the selected project unlocks itself, and only the prerequisites the tree draws no line to.
             var prerequisitesMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawResearchPrerequisites");
             if (prerequisitesMethod != null)
-                harmony.Patch(prerequisitesMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipPrerequisitesList)));
+                harmony.Patch(prerequisitesMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(DrawPrerequisitesNotInTree)));
             var contentSourceMethod = AccessTools.Method(typeof(MainTabWindow_Research), "DrawContentSource");
             if (contentSourceMethod != null)
                 harmony.Patch(contentSourceMethod, prefix: new HarmonyMethod(typeof(ResearchOrganizedMain), nameof(SkipContentSourceOutsideDevMode)));
@@ -174,7 +174,7 @@ namespace ResearchOrganized
 
         public static void ProjectFinished(ResearchProjectDef proj)
         {
-            ClearOwnUnlocks();
+            ClearProjectInfo();
             Queue.ResearchQueue.Active?.Notify_Finished(proj);
         }
 

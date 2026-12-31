@@ -158,8 +158,7 @@ namespace ResearchOrganized
             ResearchProjectDef project, ResearchProjectDef prerequisite)
         {
             if (curTab == null) return curTab;
-            if (curTab == activeCombinedTab && !ResearchOrganizedMod.settings.crossEraLines && !ResearchOrganizedMod.settings.ignoreEras
-                && ResearchOrganizedLayout.EraBucket(project) != ResearchOrganizedLayout.EraBucket(prerequisite)) return null;
+            if (curTab == activeCombinedTab && EraLineHidden(project, prerequisite)) return null;
             if (ResearchOrganizedMod.settings.suppressEmergenceLines
                 && (ResearchOrganizedLayout.IsEraCapstone(project) || ResearchOrganizedLayout.IsEraCapstone(prerequisite)))
             {
@@ -168,6 +167,10 @@ namespace ResearchOrganized
             }
             return curTab;
         }
+
+        private static bool EraLineHidden(ResearchProjectDef project, ResearchProjectDef prerequisite) =>
+            !ResearchOrganizedMod.settings.crossEraLines && !ResearchOrganizedMod.settings.ignoreEras
+            && ResearchOrganizedLayout.EraBucket(project) != ResearchOrganizedLayout.EraBucket(prerequisite);
 
         /// <summary>Matches <c>ldloc item; ldfld prerequisites</c>, then the first <c>ldloc prereq; ldfld tab; ldarg.0; call get_CurTab</c> after it, and routes it through <see cref="PrerequisiteLineTab"/>; leaves the method untouched, with a warning, if not found.</summary>
         public static IEnumerable<CodeInstruction> CrossEraLineTranspiler(IEnumerable<CodeInstruction> instructions)
